@@ -64,7 +64,11 @@ export default ({ config }: ConfigContext): ExpoConfig => {
     scheme: `cherrystudio${suffix.replace('.', '-')}`,
     updates: {
       ...config.updates,
-      enabled: profile !== 'development' && process.env.EXPO_PUBLIC_STORYBOOK_ENABLED !== 'true',
+      enabled:
+        profile !== 'development' &&
+        process.env.EXPO_PUBLIC_STORYBOOK_ENABLED !== 'true' &&
+        // Matisse: niente aggiornamenti OTA dal progetto Expo di Cherry Studio.
+        process.env.MATISSE_BUILD !== 'true',
     },
     ios: {
       ...config.ios,

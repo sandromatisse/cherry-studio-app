@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Cherry Studio",
+    "name": "Matisse Studio",
     "slug": "cherry-studio",
     "version": "0.7.3",
     "locales": {
@@ -39,7 +39,7 @@
         "light": "./assets/icon-light.png",
         "dark": "./assets/icon-dark.png"
       },
-      "bundleIdentifier": "com.cherryai.cherrystudio-app",
+      "bundleIdentifier": "com.matisse.studio",
       "appleTeamId": "87242QY66T",
       "config": {
         "usesNonExemptEncryption": false
@@ -140,7 +140,7 @@
         "monochromeImage": "./assets/adaptive-icon-monochrome.png",
         "backgroundColor": "#F65D5D"
       },
-      "package": "com.cherryai.cherrystudio_app",
+      "package": "com.matisse.studio",
       "predictiveBackGestureEnabled": false,
       "blockedPermissions": [
         "android.permission.RECEIVE_BOOT_COMPLETED",
