@@ -69,24 +69,33 @@ jobs:
           echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "Versione $name (codice $code)" >> "$GITHUB_STEP_SUMMARY"
 
-      # Il runner ha 16 GB: Kotlin e C++ in parallelo esauriscono la memoria (build 2 fallita così).
-      # R8 (minify) su quest'app non finisce in 90 minuti con questa memoria (build 3): spento per le nostre build.
-      - name: Più memoria di scambio e meno lavori in parallelo
+      # Memoria: Gradle deve avere almeno 8 GB, con 2 GB (predefinito) D8 va in OutOfMemory e tutto
+      # rallenta. R8 (minify) è spento: per uso personale non serve e su quest'app è lentissimo.
+      - name: Più memoria di scambio e impostazioni di Gradle
         run: |
           sudo swapoff -a || true
           sudo fallocate -l 12G /mnt/swapfile && sudo chmod 600 /mnt/swapfile
           sudo mkswap /mnt/swapfile && sudo swapon /mnt/swapfile
           free -h
+          # Il file generato può non finire con un a capo: senza questo la prima riga si attacca all'ultima.
+          printf '\n' >> android/gradle.properties
           cat >> android/gradle.properties <<'PROPS'
-          org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8
-          kotlin.daemon.jvmargs=-Xmx3g
-          org.gradle.parallel=false
-          org.gradle.workers.max=2
+          org.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=2g -XX:+UseParallelGC -Dfile.encoding=UTF-8
+          kotlin.compiler.execution.strategy=in-process
+          org.gradle.parallel=true
+          org.gradle.workers.max=3
           org.gradle.caching=true
           android.enableMinifyInReleaseBuilds=false
           android.enableShrinkResourcesInReleaseBuilds=false
           PROPS
-          tail -6 android/gradle.properties
+          grep -nE '^(org\.gradle\.jvmargs|kotlin\.compiler|org\.gradle\.workers|android\.enableMinify)' android/gradle.properties
+
+      # Cache del C++ tra una build e l'altra: i moduli nativi si ricompilano solo se cambiano.
+      - name: Cache del codice nativo (ccache)
+        uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: android-arm64
+          max-size: 5G
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -95,8 +104,15 @@ jobs:
       - name: Compila l'APK
         working-directory: android
         env:
-          CMAKE_BUILD_PARALLEL_LEVEL: '2'
-        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --stacktrace
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+          CMAKE_CXX_COMPILER_LAUNCHER: ccache
+          CCACHE_BASEDIR: ${{ github.workspace }}
+          CCACHE_COMPILERCHECK: content
+          CCACHE_SLOPPINESS: pch_defines,time_macros,include_file_mtime,include_file_ctime
+        run: |
+          ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --stacktrace \
+            "-Dorg.gradle.jvmargs=-Xmx8g -XX:MaxMetaspaceSize=2g -XX:+UseParallelGC -Dfile.encoding=UTF-8"
+          ccache --show-stats || true
 
       - name: Firma con la chiave di Sandro
         env:
