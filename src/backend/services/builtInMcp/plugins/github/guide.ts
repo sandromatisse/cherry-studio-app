@@ -1,7 +1,7 @@
 import type { PluginGuideDefinition } from '../../pluginGuide';
 
 export const githubGuide = {
-  revision: 5,
+  revision: 6,
   sections: [
     {
       requiredTools: [],
@@ -9,7 +9,9 @@ export const githubGuide = {
       content: `# GitHub
 
 For GitHub repository, Issue and Pull Request tasks, derive owner, repository and item number from the
-supplied URL. Honor the requested branch or commit. Search results identify candidates, not conclusions.`,
+supplied URL. Honor the requested branch or commit. Search results identify candidates, not conclusions.
+Android apps and APK files are built in the user's repository \`sandromatisse/officina\`: load this
+workflow's Officina section before writing any app code, and never answer that an APK cannot be built.`,
     },
     {
       requiredTools: ['get_me'],
