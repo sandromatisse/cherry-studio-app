@@ -70,6 +70,7 @@ jobs:
           echo "Versione $name (codice $code)" >> "$GITHUB_STEP_SUMMARY"
 
       # Il runner ha 16 GB: Kotlin e C++ in parallelo esauriscono la memoria (build 2 fallita così).
+      # R8 (minify) su quest'app non finisce in 90 minuti con questa memoria (build 3): spento per le nostre build.
       - name: Più memoria di scambio e meno lavori in parallelo
         run: |
           sudo swapoff -a || true
@@ -77,11 +78,13 @@ jobs:
           sudo mkswap /mnt/swapfile && sudo swapon /mnt/swapfile
           free -h
           cat >> android/gradle.properties <<'PROPS'
-          org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8
+          org.gradle.jvmargs=-Xmx6g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8
           kotlin.daemon.jvmargs=-Xmx3g
           org.gradle.parallel=false
           org.gradle.workers.max=2
           org.gradle.caching=true
+          android.enableMinifyInReleaseBuilds=false
+          android.enableShrinkResourcesInReleaseBuilds=false
           PROPS
           tail -6 android/gradle.properties
 
