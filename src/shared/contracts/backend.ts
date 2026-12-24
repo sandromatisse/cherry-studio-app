@@ -11,6 +11,7 @@ import type { DesktopConnectionsModule } from './desktopConnections';
 import type { DiagnosticsModule } from './diagnostics';
 import type { DocumentExportModule } from './documentExport';
 import type { FileModule } from './file';
+import type { MatisseSyncModule } from './matisseSync';
 import type { McpModule } from './mcp';
 import type { MiniAppModule } from './miniApp';
 import type { ModelsModule } from './models';
@@ -40,6 +41,7 @@ export interface Backend {
   readonly appUpdate: AppUpdateModule;
   readonly backup: BackupModule;
   readonly deepseekImport: DeepseekImportModule;
+  readonly matisseSync: MatisseSyncModule;
   readonly systemEntry: SystemEntryModule;
   readonly agent: AgentProtocol;
   readonly agentAutoConfigure: AgentAutoConfigureModule;

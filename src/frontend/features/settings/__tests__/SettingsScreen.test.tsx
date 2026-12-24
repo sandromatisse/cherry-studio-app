@@ -104,6 +104,19 @@ jest.mock('@/frontend/appShell/cloud', () => ({
 
 jest.mock('../../../../../modules/store-billing', () => ({ getNativeStoreBilling: jest.fn() }));
 jest.mock('@/frontend/appShell/branding', () => ({ getAppLogo: () => undefined }));
+jest.mock('../sync', () => ({
+  useMatisseSync: () => ({
+    status: {
+      signedIn: false,
+      email: null,
+      name: null,
+      syncing: false,
+      lastSyncAt: null,
+      lastReport: null,
+      lastError: null,
+    },
+  }),
+}));
 
 jest.mock('@/frontend/appShell/header', () => ({
   RouteHeader: () => null,

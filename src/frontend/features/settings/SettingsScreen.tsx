@@ -7,6 +7,7 @@ import InfoIcon from '@cherrystudio/app-icons/icons/info';
 import LockIcon from '@cherrystudio/app-icons/icons/lock';
 import MicIcon from '@cherrystudio/app-icons/icons/mic';
 import PackageIcon from '@cherrystudio/app-icons/icons/package';
+import RefreshCwIcon from '@cherrystudio/app-icons/icons/refresh-cw';
 import ServerIcon from '@cherrystudio/app-icons/icons/server';
 import Settings2Icon from '@cherrystudio/app-icons/icons/settings-2';
 import ShieldIcon from '@cherrystudio/app-icons/icons/shield';
@@ -34,6 +35,10 @@ import { useI18n } from '@/frontend/i18n';
 
 import { SettingsScrollPage } from './components/SettingsScrollPage';
 import { useProviderListNavigation } from './provider';
+import { useMatisseSync } from './sync';
+
+// Matisse Studio replaces the Cherry account with Google sign-in for Drive sync.
+const MATISSE_BUILD = process.env.EXPO_PUBLIC_MATISSE_BUILD === 'true';
 
 export default function SettingsScreen() {
   const { t, format } = useI18n();
@@ -41,6 +46,7 @@ export default function SettingsScreen() {
   const [userName] = usePreference('app.user.name');
   const { state: account } = useAccount();
   const { state: cloudState } = useCloud();
+  const { status: syncStatus } = useMatisseSync();
   const summary = selectCloudSubscriptionSummary(cloudState, {
     isEnterprise: account.isEnterprise,
     includeModels: false,
@@ -102,7 +108,26 @@ export default function SettingsScreen() {
     <ContentStack size="fill">
       <SettingsScrollPage layout="overview" headerProps={{}}>
         <Section>
-          {!account.isSignedIn && !account.isEnterprise ? (
+          {MATISSE_BUILD ? (
+            <AvatarTrigger.Row
+              hint={t('settings.profile.edit')}
+              avatar={avatar}
+              label={profileLabel}
+              description={syncStatus.email ?? t('matisseSync.notSignedIn')}
+              onPress={openProfileSettings}
+              action={
+                syncStatus.signedIn ? undefined : (
+                  <Button
+                    onPress={() => router.push('/settings/sync')}
+                    size="sm"
+                    variant="secondary"
+                  >
+                    {t('matisseSync.signInShort')}
+                  </Button>
+                )
+              }
+            />
+          ) : !account.isSignedIn && !account.isEnterprise ? (
             <AvatarTrigger.Row
               hint={t('settings.profile.edit')}
               avatar={avatar}
@@ -141,7 +166,21 @@ export default function SettingsScreen() {
               showChevron
             />
           )}
-          {!account.isEnterprise && (summary.isSubscribed || canShowUpgrade) ? (
+          {MATISSE_BUILD ? (
+            <Section.Item
+              label={t('matisseSync.title')}
+              leading={<Glyph icon={RefreshCwIcon} />}
+              onPress={() => router.push('/settings/sync')}
+              showChevron
+              testID="settings-matisse-sync"
+              trailing={
+                <Typography.Description numberOfLines={1}>
+                  {syncStatus.signedIn ? t('matisseSync.on') : t('matisseSync.off')}
+                </Typography.Description>
+              }
+            />
+          ) : null}
+          {!MATISSE_BUILD && !account.isEnterprise && (summary.isSubscribed || canShowUpgrade) ? (
             <Section.Item
               label={t('cloud.subscription')}
               leading={<Glyph icon={SparklesIcon} />}

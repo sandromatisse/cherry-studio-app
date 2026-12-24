@@ -398,6 +398,7 @@ describe('createAppBootstrapRuntime', () => {
         { id: 'agentTemplates', backup: 'none', dispose: 'beforeHost' },
         { id: 'uuRemote', backup: 'none', dispose: 'beforeHost' },
         { id: 'diagnostics', backup: 'none', dispose: 'beforeHost' },
+        { id: 'matisseSync', backup: 'tracked', dispose: 'beforeHost' },
         { id: 'deepseekImport', backup: 'tracked', dispose: 'beforeHost' },
       ]);
       expect(composition.hasPendingStorageWork()).toBe(false);

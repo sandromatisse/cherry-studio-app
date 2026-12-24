@@ -116,6 +116,22 @@ export function createBackend(
       cloudState: () => infrastructure.cloud.getState(),
     });
   });
+  const getMatisseSync = deferModule(() => {
+    const {
+      MatisseSyncRuntime,
+    }: typeof import('@/backend/services/matisseSync') = require('@/backend/services/matisseSync');
+    const {
+      createAgentData,
+    }: typeof import('@/backend/services/agents/agentData') = require('@/backend/services/agents/agentData');
+    return new MatisseSyncRuntime({
+      dbService,
+      agents: createAgentData(dbService, services.preference, () =>
+        infrastructure.cloud.getState(),
+      ),
+      deleteSession: (sessionId) => resolveAgent().deleteSession({ sessionId }),
+      inboxAgentName: () => 'Chat sincronizzate',
+    });
+  });
   const getLanguageServing = () => infrastructure.prepareLanguageServing();
   const getWorkflowLanguage = deferModule(() => {
     const {
@@ -802,6 +818,17 @@ export function createBackend(
       },
     },
     {
+      id: 'matisseSync',
+      backup: {
+        kind: 'tracked',
+        busy: () => getMatisseSync.peek()?.hasPendingStorageWork() ?? false,
+      },
+      dispose: {
+        kind: 'beforeHost',
+        run: () => getMatisseSync.peek()?.dispose() ?? Promise.resolve(),
+      },
+    },
+    {
       id: 'deepseekImport',
       backup: {
         kind: 'tracked',
@@ -847,6 +874,7 @@ export function createBackend(
         return infrastructure.backup;
       },
       deepseekImport: createLazyServicePort<Backend['deepseekImport']>(getDeepseekImport),
+      matisseSync: createLazyServicePort<Backend['matisseSync']>(getMatisseSync),
       get systemEntry() {
         return getSystemEntry().module;
       },

@@ -52,6 +52,7 @@ import { SystemEntryBridge } from '@/frontend/appShell/systemEntry';
 import { UuRemoteCallbackBridge } from '@/frontend/appShell/uuRemote';
 import { MermaidRendererHost } from '@/frontend/components/MermaidDiagram/host';
 import { QueryProvider } from '@/frontend/data/QueryProvider';
+import { MatisseSyncBridge } from '@/frontend/features/settings/sync';
 import { useI18n } from '@/frontend/i18n';
 import { LanguagePreferenceObserver } from '@/frontend/i18n/runtime';
 import { getSingleRouteParam } from '@/frontend/utils/routeParams';
@@ -88,6 +89,7 @@ function RootLayout() {
                                     <RouteHeaderProvider rootAction="back">
                                       <AppUpdateProvider>
                                         <BackgroundActivityBridge />
+                                        <MatisseSyncBridge />
                                         <HapticsPreferenceObserver />
                                         <LanguagePreferenceObserver />
                                         <MarkdownClipboardFeedback />

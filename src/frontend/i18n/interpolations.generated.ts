@@ -158,6 +158,10 @@ export type Interpolations = {
   'library.selection.moveResult': 'failed' | 'moved' | 'unchanged';
   'library.selection.moveResultUnavailable': 'failed' | 'moved' | 'unchanged';
   'library.transcription.saved': 'name';
+  'matisseSync.error': 'reason';
+  'matisseSync.lastSync': 'date';
+  'matisseSync.report': 'downloaded' | 'failed' | 'uploaded';
+  'matisseSync.signInFailed': 'reason';
   'mcp.apps.toolApproval': 'name';
   'mcp.interaction.title': 'name';
   'mcp.prompts.argumentTitle': 'name';
