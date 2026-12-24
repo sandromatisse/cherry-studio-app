@@ -24,6 +24,7 @@ jobs:
     env:
       PROFILE: production
       MATISSE_BUILD: 'true'
+      EXPO_PUBLIC_MATISSE_BUILD: 'true'
       REPORTING_ENABLED: 'false'
       APK_UPDATES_ENABLED: 'false'
       DOMESTIC_STORES_ENABLED: 'false'
@@ -54,6 +55,9 @@ jobs:
 
       - name: Installa le dipendenze
         run: pnpm install --frozen-lockfile
+
+      - name: Nome Matisse Studio nei testi
+        run: node scripts/matisse/rebrand.mjs --solo-cherry --overrides scripts/matisse/overrides.json src/frontend/i18n/locales
 
       - name: Prepara il progetto Android
         run: pnpm exec expo prebuild --platform android --no-install --clean

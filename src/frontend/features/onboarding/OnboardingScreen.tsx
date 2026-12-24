@@ -19,6 +19,9 @@ import { useOnboardingProgress } from './setup/useOnboardingProgress';
 
 type PendingAction = 'sign-in' | 'sso' | 'inspect' | 'byok' | 'skip' | 'continue';
 
+// Matisse Studio: Cherry Cloud sign-in needs Cherry's own client secrets, which this build does not have.
+const cherryCloudSignIn = process.env.EXPO_PUBLIC_MATISSE_BUILD !== 'true';
+
 /** Single-screen first-use setup: hero login with inline privacy consent, BYOK provider, private deployment, or skip. */
 export function OnboardingScreen() {
   const { t } = useI18n();
@@ -130,12 +133,16 @@ export function OnboardingScreen() {
   const quietActions = (
     <FirstUse.QuietActions
       actions={[
-        {
-          disabled: busy || restored,
-          label: t(isPrivate ? 'account.login.cloud' : 'account.login.private'),
-          onPress: form.switchMethod,
-          testID: 'onboarding-private-login',
-        },
+        ...(cherryCloudSignIn
+          ? [
+              {
+                disabled: busy || restored,
+                label: t(isPrivate ? 'account.login.cloud' : 'account.login.private'),
+                onPress: form.switchMethod,
+                testID: 'onboarding-private-login',
+              },
+            ]
+          : []),
         {
           disabled: busy,
           label: t('onboarding.skipSetup'),
@@ -187,13 +194,13 @@ export function OnboardingScreen() {
     </>
   ) : (
     <>
-      {signInButton('primary')}
+      {cherryCloudSignIn ? signInButton('primary') : null}
       <FirstUse.Button
         disabled={busy}
         loading={pendingAction === 'byok'}
         onPress={() => void openOwnProviderSetup()}
         testID="onboarding-use-own-provider"
-        variant="secondary"
+        variant={cherryCloudSignIn ? 'secondary' : 'primary'}
       >
         {t('onboarding.account.useOwnProvider')}
       </FirstUse.Button>
