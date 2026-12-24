@@ -1,7 +1,7 @@
 import type { PluginGuideDefinition } from '../../pluginGuide';
 
 export const githubGuide = {
-  revision: 4,
+  revision: 5,
   sections: [
     {
       requiredTools: [],
@@ -110,11 +110,48 @@ Inspect \`list_branches\`, then use \`github create_branch\` with an explicit so
 remote branch is requested. Branch creation alone does not add the requested code changes.`,
     },
     {
+      requiredTools: ['get_file_contents', 'create_or_update_file', 'push_files'],
+      content: `## Commit files directly
+
+Read the current file with \`get_file_contents\` before changing it. Use \`github push_files\` to commit
+several files in one commit and \`create_or_update_file\` for a single file (an existing file needs its
+current \`sha\`). These commits change the remote branch immediately and may start workflows.`,
+    },
+    {
+      requiredTools: [
+        'push_files',
+        'get_file_contents',
+        'actions_list',
+        'get_job_logs',
+        'list_releases',
+      ],
+      content: `## Android apps (APK) with Officina
+
+The user's private repository \`sandromatisse/officina\` compiles Android apps in the cloud. When the user
+asks to create or change an Android app or APK:
+
+1. Pick a lowercase folder name with dashes, e.g. \`lista-spesa\`; its package is \`com.matisse.\` plus the
+   name without dashes (\`com.matisse.listaspesa\`). For an existing app, first read its \`NOTE.md\` and
+   files with \`get_file_contents\`.
+2. Commit everything to \`main\` with one \`github push_files\`: \`<app>/app/src/main/AndroidManifest.xml\`
+   (application with \`android:label="@string/app_name"\`, launcher activity \`.MainActivity\`),
+   \`<app>/app/src/main/java/com/matisse/<package>/MainActivity.kt\` (Kotlin, Jetpack Compose,
+   \`ComponentActivity\`, Material 3), \`<app>/app/src/main/res/values/strings.xml\` with \`app_name\`
+   (escape apostrophes as \`\\'\`) and \`<app>/NOTE.md\` describing the app. Do not write Gradle files: the
+   build adds them with Compose BOM, material3 and activity-compose. Only when another library is
+   needed, add \`<app>/app/build.gradle.kts\` copied from \`_modello/app/build.gradle.kts\` keeping its
+   signing and version lines.
+3. The push starts the "Compila APK" workflow (about 3–6 minutes). Follow it with \`actions_list\`. On
+   success, \`list_releases\` shows the release \`<app>-v<run number>\`: give the user its APK link.
+4. On failure, read the failed job with \`get_job_logs\`, fix the files with another \`push_files\` and
+   check again. Never put API keys or passwords in the code.`,
+    },
+    {
       requiredTools: ['create_pull_request'],
       content: `## Create a pull request
 
 Use \`github create_pull_request\` with an existing head branch, the intended base and prepared changes.
-This connection cannot edit local code or upload file changes; prepared changes are a prerequisite.`,
+Prepared changes on the head branch are a prerequisite.`,
     },
   ],
 } satisfies PluginGuideDefinition;

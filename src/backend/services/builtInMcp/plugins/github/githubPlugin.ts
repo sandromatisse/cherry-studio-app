@@ -72,6 +72,10 @@ export const githubPlugin: PluginDefinition = {
     merge_pull_request: 'write',
     pull_request_review_write: 'write',
     add_comment_to_pending_review: 'write',
+    // Matisse Studio: direct commits, so an Agent can write an app into the user's officina repository.
+    create_or_update_file: 'write',
+    push_files: 'write',
+    delete_file: 'write',
   },
   authMethods: [
     ...(getGithubApplication() ? [githubUserMethod] : []),
