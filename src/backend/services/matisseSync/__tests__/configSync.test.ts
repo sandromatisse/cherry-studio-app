@@ -274,3 +274,52 @@ test('decide treats an item agreed earlier and now missing remotely as removed t
   expect(decide(v('a', 1), v('b', 2), undefined)).toBe('apply');
   expect(decide(v('a', 3), v('b', 2), undefined)).toBe('upload');
 });
+
+test('the phone keeps the MCP connections shared by the PC when it saves its own changes', async () => {
+  const drive = createFakeDrive();
+  const phone = createDevice('phone');
+  const centrale = {
+    name: 'centrale',
+    updatedAt: 1,
+    server: { type: 'streamableHttp', baseUrl: 'https://c.example/mcp' },
+  };
+  await drive.client.create(
+    CONFIG_FILE_NAME,
+    JSON.stringify({
+      format: 'matisse-config',
+      v: 1,
+      origin: 'windows',
+      savedAt: 1,
+      providers: [],
+      settings: {},
+      mcpServers: [centrale],
+    }),
+    { kind: 'config' },
+  );
+
+  phone.setKey('deepseek', 'sk-telefono');
+  await expect(sync(drive, phone, 'android')).resolves.toMatchObject({ uploaded: true });
+
+  expect(drive.doc()?.mcpServers).toEqual([centrale]);
+  expect(drive.doc()?.providers.map((entry) => entry.providerId)).toEqual(['deepseek']);
+});
+
+test('web search choices travel like the other settings', async () => {
+  const drive = createFakeDrive();
+  const phone = createDevice('phone');
+  const pc = createDevice('pc');
+  pc.setSetting('webSearch', {
+    searchKeywords: 'tavily',
+    fetchUrls: 'jina',
+    overrides: { tavily: { apiKeys: ['tv'] } },
+  });
+
+  await sync(drive, pc, 'windows');
+  await sync(drive, phone, 'android');
+
+  expect(phone.settings.get('webSearch')?.value).toEqual({
+    searchKeywords: 'tavily',
+    fetchUrls: 'jina',
+    overrides: { tavily: { apiKeys: ['tv'] } },
+  });
+});

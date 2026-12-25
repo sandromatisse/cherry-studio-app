@@ -115,3 +115,19 @@ test('the stored default model travels with its change time, a Cherry one stays 
   put('agent.default_model_id', 'cherryai-subscription::qwen', 6000);
   await expect(store.exportSettings()).resolves.not.toHaveProperty('defaultModel');
 });
+
+test('web search choices and keys from the PC apply only for providers the phone knows', async () => {
+  await store.applySettings({
+    webSearch: {
+      searchKeywords: 'duckduckgo',
+      fetchUrls: 'jina',
+      overrides: { tavily: { apiKeys: ['tv'] }, duckduckgo: {} },
+    },
+  });
+
+  expect(preferences['chat.web_search.default_fetch_urls_provider']).toBe('jina');
+  expect(preferences['chat.web_search.provider_overrides']).toEqual({
+    tavily: { apiKeys: ['tv'] },
+  });
+  expect(preferences).not.toHaveProperty('chat.web_search.default_search_keywords_provider');
+});

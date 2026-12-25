@@ -14,6 +14,11 @@ import { providerChangePaths } from '@/backend/data/services/ProviderService';
 import { insertWithOrderKey } from '@/backend/data/services/utils/orderKey';
 import { CLOUD_PROVIDER_ID } from '@/shared/contracts/cloud';
 import { createUniqueModelId } from '@/shared/data/types/model';
+import {
+  WEB_SEARCH_PROVIDER_IDS,
+  type WebSearchProviderId,
+  type WebSearchProviderOverrides,
+} from '@/shared/data/types/webSearch';
 
 import {
   type ConfigModel,
@@ -29,7 +34,20 @@ import {
 const SETTING_KEYS = {
   defaultModel: 'agent.default_model_id',
   fallbackModels: 'agent.fallback_model_ids',
-} as const satisfies Record<ConfigSettingName, string>;
+} as const satisfies Partial<Record<ConfigSettingName, string>>;
+
+/** The web search choices and keys, under the same names on the PC. */
+const WEB_SEARCH_KEYS = {
+  searchKeywords: 'chat.web_search.default_search_keywords_provider',
+  fetchUrls: 'chat.web_search.default_fetch_urls_provider',
+  overrides: 'chat.web_search.provider_overrides',
+} as const;
+
+const WEB_SEARCH_PROVIDERS: ReadonlySet<string> = new Set(WEB_SEARCH_PROVIDER_IDS);
+
+function isWebSearchProvider(id: unknown): id is WebSearchProviderId {
+  return typeof id === 'string' && WEB_SEARCH_PROVIDERS.has(id);
+}
 
 /** Cherry's own subscription and providers bound to this phone stay here. */
 export function isPortableProvider(providerId: string): boolean {
@@ -135,7 +153,10 @@ export class MobileConfigStore implements ConfigStore {
         .where(
           and(
             eq(preferenceTable.scope, DEFAULT_PREFERENCE_SCOPE),
-            inArray(preferenceTable.key, Object.values(SETTING_KEYS)),
+            inArray(preferenceTable.key, [
+              ...Object.values(SETTING_KEYS),
+              ...Object.values(WEB_SEARCH_KEYS),
+            ]),
           ),
         ),
     );
@@ -144,6 +165,20 @@ export class MobileConfigStore implements ConfigStore {
       const provider = providerOfModel(id);
       return provider !== null && isPortableProvider(provider);
     };
+    const webRows = Object.values(WEB_SEARCH_KEYS).map((key) =>
+      rows.find((candidate) => candidate.key === key),
+    );
+    if (webRows.some(Boolean)) {
+      const [search, fetch, overrides] = webRows;
+      out.webSearch = {
+        value: {
+          searchKeywords: search?.value ?? null,
+          fetchUrls: fetch?.value ?? null,
+          overrides: overrides?.value ?? {},
+        },
+        updatedAt: Math.max(...webRows.map((row) => row?.updatedAt ?? 0)),
+      };
+    }
     for (const [name, key] of Object.entries(SETTING_KEYS) as [ConfigSettingName, string][]) {
       const row = rows.find((candidate) => candidate.key === key);
       if (!row) continue;
@@ -165,6 +200,26 @@ export class MobileConfigStore implements ConfigStore {
     if (Array.isArray(values.fallbackModels)) {
       const ids = values.fallbackModels.filter((id): id is string => typeof id === 'string');
       await this.deps.preference.set(SETTING_KEYS.fallbackModels, ids);
+    }
+    if (values.webSearch && typeof values.webSearch === 'object') {
+      const web = values.webSearch as {
+        searchKeywords?: unknown;
+        fetchUrls?: unknown;
+        overrides?: unknown;
+      };
+      // A provider this version does not know keeps the current choice.
+      if (isWebSearchProvider(web.searchKeywords)) {
+        await this.deps.preference.set(WEB_SEARCH_KEYS.searchKeywords, web.searchKeywords);
+      }
+      if (isWebSearchProvider(web.fetchUrls)) {
+        await this.deps.preference.set(WEB_SEARCH_KEYS.fetchUrls, web.fetchUrls);
+      }
+      if (web.overrides && typeof web.overrides === 'object') {
+        const known: WebSearchProviderOverrides = Object.fromEntries(
+          Object.entries(web.overrides).filter(([id]) => isWebSearchProvider(id)),
+        );
+        await this.deps.preference.set(WEB_SEARCH_KEYS.overrides, known);
+      }
     }
   }
 }
