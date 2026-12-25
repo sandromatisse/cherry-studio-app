@@ -616,6 +616,13 @@ function usageFilterConditions(query: AiUsageRecordFilters): SQL[] {
     const value = query[key];
     if (value !== undefined) conditions.push(nullableIdentity(aiUsageRecordTable[key], value));
   }
+  if (query.sessionId) {
+    conditions.push(
+      sql`${aiUsageRecordTable.messageKind} = 'agent-session' AND ${aiUsageRecordTable.messageId} IN (
+        SELECT ${agentSessionMessageTable.id} FROM ${agentSessionMessageTable}
+        WHERE ${agentSessionMessageTable.sessionId} = ${query.sessionId})`,
+    );
+  }
   if (query.search) {
     // instr treats user '%' and '_' literally; search never exposes credentials.
     const search = query.search;

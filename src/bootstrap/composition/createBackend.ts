@@ -132,6 +132,17 @@ export function createBackend(
       inboxAgentName: () => 'Chat sincronizzate',
     });
   });
+  const getMatisseBalance = deferModule(() => {
+    const {
+      MatisseBalanceRuntime,
+    }: typeof import('@/backend/services/matisseBalance') = require('@/backend/services/matisseBalance');
+    const {
+      providerService,
+    }: typeof import('@/backend/services/providers/providerData') = require('@/backend/services/providers/providerData');
+    return new MatisseBalanceRuntime({
+      apiKey: (providerId) => providerService.getRotatedApiKey(providerId),
+    });
+  });
   const getLanguageServing = () => infrastructure.prepareLanguageServing();
   const getWorkflowLanguage = deferModule(() => {
     const {
@@ -875,6 +886,7 @@ export function createBackend(
       },
       deepseekImport: createLazyServicePort<Backend['deepseekImport']>(getDeepseekImport),
       matisseSync: createLazyServicePort<Backend['matisseSync']>(getMatisseSync),
+      matisseBalance: createLazyServicePort<Backend['matisseBalance']>(getMatisseBalance),
       get systemEntry() {
         return getSystemEntry().module;
       },

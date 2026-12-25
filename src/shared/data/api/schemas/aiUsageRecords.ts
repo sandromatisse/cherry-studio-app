@@ -65,6 +65,8 @@ const UsageFilterFields = {
   authMethod: AiUsageRecordAuthMethodSchema.nullable().optional(),
   modality: AiUsageRecordModalitySchema.optional(),
   search: z.string().trim().max(200).optional(),
+  /** Only usage of the messages in this Agent Session. */
+  sessionId: z.string().min(1).optional(),
 };
 export const AiUsageRecordFiltersSchema = z.strictObject(UsageFilterFields);
 export type AiUsageRecordFilters = z.infer<typeof AiUsageRecordFiltersSchema>;

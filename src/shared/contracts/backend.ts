@@ -11,6 +11,7 @@ import type { DesktopConnectionsModule } from './desktopConnections';
 import type { DiagnosticsModule } from './diagnostics';
 import type { DocumentExportModule } from './documentExport';
 import type { FileModule } from './file';
+import type { MatisseBalanceModule } from './matisseBalance';
 import type { MatisseSyncModule } from './matisseSync';
 import type { McpModule } from './mcp';
 import type { MiniAppModule } from './miniApp';
@@ -42,6 +43,7 @@ export interface Backend {
   readonly backup: BackupModule;
   readonly deepseekImport: DeepseekImportModule;
   readonly matisseSync: MatisseSyncModule;
+  readonly matisseBalance: MatisseBalanceModule;
   readonly systemEntry: SystemEntryModule;
   readonly agent: AgentProtocol;
   readonly agentAutoConfigure: AgentAutoConfigureModule;

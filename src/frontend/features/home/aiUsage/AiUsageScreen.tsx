@@ -31,6 +31,7 @@ import { AiUsageFilters, type UsageFilterScopes } from './components/AiUsageFilt
 import { AiUsageMenu } from './components/AiUsageMenu';
 import { AiUsagePerformance } from './components/AiUsagePerformance';
 import { AiUsageTrend } from './components/AiUsageTrend';
+import { ProviderBalances } from './components/ProviderBalances';
 import {
   customUsageRange,
   usageGroupFilters,
@@ -167,6 +168,7 @@ export function AiUsageScreen() {
           <AiUsageFilters range={range} scopes={scopes} onChange={setScopes} />
         </Analytics.Controls>
         <Analytics.Content refreshing={query.isRefreshing} onRefresh={refresh}>
+          {tab === 'overview' ? <ProviderBalances /> : null}
           {query.isError ? (
             <ContentState.Error
               title={t('aiUsage.loadError')}

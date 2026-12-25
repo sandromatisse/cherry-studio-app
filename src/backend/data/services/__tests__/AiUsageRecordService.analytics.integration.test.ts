@@ -409,6 +409,54 @@ describe('AI usage analytics', () => {
     expect(result.composition.imageCount).toBe(1);
   });
 
+  test('totals the cost of one Agent Session only', async () => {
+    sqlite.exec(`
+      INSERT INTO agent (id, name, order_key, created_at, updated_at) VALUES ('agent-1', 'Agent', 'a', 1, 1);
+      INSERT INTO agent_session (id, agent_id, last_activity_at, created_at, updated_at) VALUES
+        ('session-1', 'agent-1', 1, 1, 1), ('session-2', 'agent-1', 1, 1, 1);
+      INSERT INTO agent_session_message (id, session_id, role, data, status, created_at, updated_at) VALUES
+        ('m1', 'session-1', 'assistant', '{"parts":[]}', 'success', 1, 1),
+        ('m2', 'session-1', 'assistant', '{"parts":[]}', 'success', 1, 1),
+        ('m3', 'session-2', 'assistant', '{"parts":[]}', 'success', 1, 1);
+    `);
+    const pricingSnapshot = {
+      currency: 'USD' as const,
+      inputPerMillionTokens: 1_000_000,
+      capturedAt: '2026-01-01T00:00:00.000Z',
+    };
+    const priced = (id: string, message: string, tokens: number) =>
+      invocation(
+        id,
+        100,
+        { inputTokens: tokens },
+        context('a', { messageRef: { kind: 'agent-session', id: message }, pricingSnapshot }),
+      );
+    await service.recordInvocations([
+      priced('r1', 'm1', 1),
+      priced('r2', 'm2', 2),
+      priced('r3', 'm3', 4),
+    ]);
+
+    const stats = (sessionId: string) =>
+      service.stats({
+        from: 0,
+        to: 1000,
+        groupBy: 'model',
+        metric: 'cost',
+        currency: 'USD',
+        sessionId,
+      });
+    await expect(stats('session-1')).resolves.toMatchObject({
+      totals: { totalCost: 3, requestCount: 2 },
+    });
+    await expect(stats('session-2')).resolves.toMatchObject({
+      totals: { totalCost: 4, requestCount: 1 },
+    });
+    await expect(stats('session-sconosciuta')).resolves.toMatchObject({
+      totals: { totalCost: 0, requestCount: 0 },
+    });
+  });
+
   test('commits message projections with usage and notifies only new facts', async () => {
     sqlite.exec(`
       INSERT INTO agent (id, name, order_key, created_at, updated_at) VALUES ('agent-1', 'Agent', 'a', 1, 1);

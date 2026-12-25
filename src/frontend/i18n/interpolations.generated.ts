@@ -9,6 +9,7 @@ export type Interpolations = {
   'agent.tools.removeAccessibilityLabel': 'id' | 'server';
   'agent.tools.serverAccessibilityLabel': 'id' | 'server' | 'status';
   'agent.tools.toolAccessibilityLabel': 'id' | 'server' | 'status' | 'tool';
+  'aiUsage.balance.failed': 'reason';
   'aiUsage.costCoverageDetails': 'computed' | 'reported' | 'unpriced';
   'aiUsage.recordCount': 'value';
   'aiUsage.samples': 'value';
@@ -85,6 +86,7 @@ export type Interpolations = {
   'chat.queue.remove': 'position';
   'chat.quote.line': 'author' | 'text';
   'chat.scheduledTaskMarker.named': 'task';
+  'chat.sessionCost.label': 'cost';
   'chat.share.selectMessage': 'role';
   'chat.share.selectionLimit': 'count';
   'chat.sources.count': 'count';

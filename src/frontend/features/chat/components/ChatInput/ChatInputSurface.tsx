@@ -115,6 +115,7 @@ function ChatInputLayout({
       contextStatus={contextStatus}
       onCompact={onCompactContext}
       compactDisabled={compactDisabled ?? streaming}
+      sessionId={contextUsageSessionId}
       testID="chat-context-usage"
     />
   ) : null;

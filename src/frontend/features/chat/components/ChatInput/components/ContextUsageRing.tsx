@@ -17,6 +17,7 @@ import { AgentProtocolError, type AgentSessionSnapshot } from '@/shared/contract
 
 import { type ContextUsage, formatContextUsagePercent } from '../utils/contextUsage';
 import { ContextUsageProgress } from './ContextUsageProgress';
+import { SessionCost } from './SessionCost';
 
 type CompactContext = () => Promise<'compacted' | 'unchanged' | 'unavailable'>;
 
@@ -26,12 +27,15 @@ export function ContextUsageRing({
   contextStatus,
   onCompact,
   compactDisabled,
+  sessionId,
 }: {
   usage: ContextUsage;
   testID: string;
   contextStatus?: AgentSessionSnapshot['contextStatus'];
   onCompact?: CompactContext;
   compactDisabled?: boolean;
+  /** Shows what the chat has cost so far. */
+  sessionId?: string;
 }) {
   const { ratio } = usage;
   const { t, format } = useI18n();
@@ -89,6 +93,7 @@ export function ContextUsageRing({
         width="compact"
       >
         <ContextUsageProgress usage={usage} />
+        {sessionId && anchor ? <SessionCost sessionId={sessionId} /> : null}
         {failure ? <Typography.Caption tone="error">{failure}</Typography.Caption> : null}
       </AnchoredInfoPopover>
     </ContentStack>
