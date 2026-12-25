@@ -43,7 +43,10 @@ Come si garantisce:
 
 ### Fase 1 – Chat sincronizzata (priorità)
 - [ ] Provider gratuiti pronti all'uso: NVIDIA, Groq, OpenRouter (Gemini, Anthropic, OpenAI ci sono già).
-- [ ] Catena di riserva configurabile, cambio automatico con continuità (vedi sopra).
+- [x] Catena di riserva configurabile sul telefono (v0.7.3-matisse.9): Impostazioni → Modelli → Modelli di riserva.
+      Se il modello scelto fallisce prima di rispondere (credito finito, limite, errore del servizio, chiave non valida)
+      la stessa richiesta passa al modello successivo. Una risposta già iniziata non cambia modello.
+- [ ] Catena di riserva sul PC; riassunto automatico quando il modello di riserva ha un contesto più piccolo.
 - [ ] Sincronizzazione tra PC e telefono su **Google Drive e OneDrive** (a scelta, o entrambi):
       chat, impostazioni e chiavi API (cifrate). Accesso con account Google o Microsoft:
       installi, accedi e trovi tutto.
