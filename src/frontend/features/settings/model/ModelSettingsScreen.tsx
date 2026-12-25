@@ -24,6 +24,45 @@ import { SettingsScrollPage } from '../components/SettingsScrollPage';
 
 const VISIBLE_MODEL_SETTING_KINDS = MODEL_SETTING_KINDS.filter((kind) => kind !== 'naming');
 
+/** Places the picked model in a fallback slot; picking the slot's own model removes it. */
+export function nextFallbackModelIds(
+  current: readonly string[],
+  slot: number,
+  picked: UniqueModelId,
+): string[] {
+  const next = [...current];
+  if (next[slot] === picked) next.splice(slot, 1);
+  else if (slot >= next.length) next.push(picked);
+  else next[slot] = picked;
+  return next.filter((id, index) => next.indexOf(id) === index);
+}
+
+function FallbackModelItem({
+  disabled,
+  modelId,
+  onPress,
+  position,
+}: {
+  disabled: boolean;
+  modelId: string;
+  onPress: () => void;
+  position: number;
+}) {
+  const { t } = useI18n();
+  const { item } = useSelectedModelItem({ purpose: 'default', modelId: modelId as UniqueModelId });
+  return (
+    <PolicySelectItem
+      field="defaultModel"
+      disabled={disabled}
+      label={t('settings.model.fallback.item', { position })}
+      onPress={onPress}
+      testID={`settings-fallback-model-${position}`}
+      value={item?.model.name ?? t('settings.model.unavailable')}
+      valueLeading={item ? <ModelAvatar model={item.model} provider={item.provider} /> : undefined}
+    />
+  );
+}
+
 export function useModelSettingsSelectedModels(
   selections: ReturnType<typeof useModelSettingSelections>['selections'],
 ) {
@@ -51,6 +90,8 @@ function ModelSettingsView() {
   const { toast } = useToast();
   const { saveSelections, selections } = useModelSettingSelections();
   const [isNamingEnabled, setIsNamingEnabled] = usePreference('agent.session_naming.enabled');
+  const [fallbackModelIds, setFallbackModelIds] = usePreference('agent.fallback_model_ids');
+  const [fallbackSlot, setFallbackSlot] = useState<number>();
   const openProviderSetup = useOpenProviderSetup('/settings/model');
   const [isSaving, setIsSaving] = useState(false);
   const [isNamingSaving, setIsNamingSaving] = useState(false);
@@ -119,6 +160,23 @@ function ModelSettingsView() {
       }),
     [isSaving, selectedModels, selections, t],
   );
+  const handleFallbackSelect = useCallback(
+    (item: ModelPickerModelItem) => {
+      if (fallbackSlot === undefined || isSaving) return;
+      const next = nextFallbackModelIds(fallbackModelIds, fallbackSlot, item.modelId);
+      setFallbackSlot(undefined);
+      setIsSaving(true);
+      void setFallbackModelIds(next)
+        .then(() => {
+          toast.show({ label: t('settings.model.fallback.saved'), variant: 'success' });
+        })
+        .catch(() => {
+          toast.show({ label: t('settings.model.saveFailed'), variant: 'danger' });
+        })
+        .finally(() => setIsSaving(false));
+    },
+    [fallbackModelIds, fallbackSlot, isSaving, setFallbackModelIds, t, toast],
+  );
   const selectedModelId = activeKind ? selections[activeKind] : null;
   const namingModelItem = selectedModels.naming;
 
@@ -164,6 +222,23 @@ function ModelSettingsView() {
               />
             ) : null}
           </Section>
+          <Section footer={t('settings.model.fallback.hint')}>
+            {fallbackModelIds.map((modelId, index) => (
+              <FallbackModelItem
+                disabled={isSaving}
+                key={modelId}
+                modelId={modelId}
+                onPress={() => setFallbackSlot(index)}
+                position={index + 1}
+              />
+            ))}
+            <Section.Item
+              disabled={isSaving}
+              label={t('settings.model.fallback.add')}
+              onPress={() => setFallbackSlot(fallbackModelIds.length)}
+              testID="settings-fallback-model-add"
+            />
+          </Section>
           <Section footer={t('settings.model.subagent.hint')}>
             <PreferenceSwitchItem
               preferenceKey="agent.subagents.enabled"
@@ -184,6 +259,21 @@ function ModelSettingsView() {
           onSelect={handleModelSelect}
           selectedModelId={selectedModelId}
           title={t(MODEL_SETTING_KIND_TITLE_KEYS[activeKind])}
+        />
+      ) : null}
+      {fallbackSlot !== undefined ? (
+        <ModelPickerDrawer
+          purpose="default"
+          loginReturnTo="/settings/model"
+          open
+          onAddProvider={() => {
+            setFallbackSlot(undefined);
+            handleAddProvider();
+          }}
+          onClose={() => setFallbackSlot(undefined)}
+          onSelect={handleFallbackSelect}
+          selectedModelId={(fallbackModelIds[fallbackSlot] as UniqueModelId | undefined) ?? null}
+          title={t('settings.model.fallback.pickerTitle')}
         />
       ) : null}
     </>

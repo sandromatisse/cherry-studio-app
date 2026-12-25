@@ -15,6 +15,7 @@ import type {
 } from '../types';
 import { generatePiText } from './generatePiText';
 import { PiDurableAgentRuntime } from './PiDurableAgentRuntime';
+import { readFallbackModels } from './piFallbackChain';
 import { supportsPiLanguageModel } from './piLanguageBinding';
 import { PiModelProbeRuntime } from './PiModelProbeRuntime';
 import { createPiModelResolver } from './piModelResolver';
@@ -44,9 +45,23 @@ export class PiRuntimeService
   private modelDependencies?: PiRuntimeDependencies;
 
   private get dependencies(): PiRuntimeDependencies {
-    return (this.modelDependencies ??= createPiModelResolver({
-      resolveAuth: (provider, signal) => this.providerAccounts.resolveAuth(provider, signal),
-    }));
+    return (this.modelDependencies ??= Object.assign(
+      createPiModelResolver({
+        resolveAuth: (provider, signal) => this.providerAccounts.resolveAuth(provider, signal),
+      }),
+      {
+        fallbackModels: () =>
+          readFallbackModels(
+            application.get('PreferenceService').readCached('agent.fallback_model_ids'),
+          ),
+      },
+    ));
+  }
+
+  /** A connection test must reach the model it names, never a fallback. */
+  private get probeDependencies(): PiRuntimeDependencies {
+    const { fallbackModels: _fallbackModels, ...rest } = this.dependencies;
+    return rest;
   }
 
   private get cloudAutoPort() {
@@ -88,7 +103,7 @@ export class PiRuntimeService
 
   open(): Promise<AgentRuntimeSession> {
     // Probes retain their isolated, non-persistent session contract.
-    this.modelProbeRuntime ??= new PiModelProbeRuntime(this.dependencies);
+    this.modelProbeRuntime ??= new PiModelProbeRuntime(this.probeDependencies);
     return this.modelProbeRuntime.open();
   }
 

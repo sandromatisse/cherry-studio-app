@@ -268,6 +268,7 @@ export type Interpolations = {
   'settings.mcp.list.toolCount': 'count';
   'settings.mcp.toast.redirected': 'url';
   'settings.mcp.tools.enabledSummary': 'enabled' | 'total';
+  'settings.model.fallback.item': 'position';
   'settings.permissions.accessRequiredFor': 'permission';
   'settings.provider.account.login': 'name';
   'settings.provider.account.title': 'name';

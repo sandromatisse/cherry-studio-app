@@ -98,6 +98,8 @@ export interface PiRuntimeDependencies {
   preflightModel(model: RuntimeModel): RuntimeModelPreflight | Promise<RuntimeModelPreflight>;
   /** Native web support of the model as it would be requested now, without selecting a key. */
   nativeWebTools?(model: RuntimeModel, options: RuntimeOptions): Promise<PiNativeWebTools>;
+  /** Ordered models that take over when the selected model fails before its first token. */
+  fallbackModels?(): readonly RuntimeModel[];
   resolveModel(
     model: RuntimeModel,
     options: RuntimeOptions,

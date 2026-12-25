@@ -36,6 +36,7 @@ import { resolvePiCompactionPolicy } from './piCompaction';
 import { imageModelStream } from './piDurableImageModel';
 import { withPiContinuationUsage } from './piDurableProjection';
 import { piDurableSetupError, protectPiDurableStream } from './piDurableStream';
+import { createFallbackChain } from './piFallbackChain';
 import {
   piModelErrorAttributes,
   piModelRequestAttributes,
@@ -433,6 +434,44 @@ export function createPiDurableModels(
               return tracedStream(fallbackStream, trace, options?.signal);
             }
             throw new Error('Cherry Cloud auto model plan is unavailable.');
+          }
+
+          const chain = createFallbackChain(
+            { providerId: model.provider, modelId: model.id },
+            dependencies.fallbackModels?.() ?? [],
+          );
+          if (chain) {
+            failureStage = 'stream';
+            const fallbackStream = createAutoModelFallbackStream({
+              plan: chain.plan,
+              placeholderModel: model,
+              signal: options?.signal,
+              retryAnyFailure: true,
+              callbacks: {
+                onUsage: (_attempt, resolved, usage, metrics) =>
+                  recordUsage(resolved, usage, metrics),
+              },
+              startAttempt: async (attempt, attemptSignal, onNativeWebActivity) => {
+                const target = chain.targets.get(attempt.modelId);
+                if (!target) throw new Error('The fallback model is not configured.');
+                const resolved = await dependencies.resolveModel(
+                  target,
+                  selected,
+                  options?.sessionId ?? '',
+                  undefined,
+                  attemptSignal,
+                );
+                const { stream, startedAt } = await buildCandidateStream(
+                  resolved,
+                  target.modelId,
+                  attemptSignal,
+                  false,
+                  onNativeWebActivity,
+                );
+                return { resolution: resolved, stream, startedAt };
+              },
+            });
+            return tracedStream(fallbackStream, trace, options?.signal);
           }
 
           const resolved = await dependencies.resolveModel(

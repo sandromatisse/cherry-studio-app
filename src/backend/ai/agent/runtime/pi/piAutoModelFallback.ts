@@ -58,6 +58,7 @@ export function createAutoModelFallbackStream({
   startAttempt,
   account,
   callbacks,
+  retryAnyFailure = false,
 }: {
   plan: AutoModelTurnPlan;
   placeholderModel: Model<Api>;
@@ -65,6 +66,8 @@ export function createAutoModelFallbackStream({
   startAttempt: AutoModelAttemptStarter;
   account?: CloudAccount | null;
   callbacks?: AutoFallbackCallbacks;
+  /** User fallback chains move on after any failure before the first token, such as a spent balance. */
+  retryAnyFailure?: boolean;
 }): AssistantMessageEventStream {
   const output = new AssistantMessageEventStream();
   let started = false;
@@ -238,9 +241,10 @@ export function createAutoModelFallbackStream({
         }
 
         const canRetryCategory =
-          classification.category !== null &&
-          plan.fallback.retry_on_errors.includes(classification.category) &&
-          !(classification.category === 'rate_limited' && classification.isGlobalRateLimit);
+          retryAnyFailure ||
+          (classification.category !== null &&
+            plan.fallback.retry_on_errors.includes(classification.category) &&
+            !(classification.category === 'rate_limited' && classification.isGlobalRateLimit));
 
         if (canRetryCategory && hasRemainingAttempt) {
           buffered.length = 0;

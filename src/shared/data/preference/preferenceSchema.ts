@@ -149,6 +149,8 @@ export interface PreferenceSchema {
   'chat.process.auto_collapse': boolean;
   'agent.subagents.enabled': boolean;
   'agent.default_model_id': string | null;
+  /** Ordered models that take over a request when the selected one fails before answering. */
+  'agent.fallback_model_ids': string[];
   'chat.web_search.compression.cutoff_limit': number;
   'chat.web_search.compression.method': WebSearchCompressionMethod;
   'chat.web_search.default_fetch_urls_provider': WebSearchProviderId;
@@ -226,6 +228,7 @@ export const PreferenceDefaults = {
   'chat.process.auto_collapse': true,
   'agent.subagents.enabled': true,
   'agent.default_model_id': null,
+  'agent.fallback_model_ids': [],
   'chat.web_search.compression.cutoff_limit': 2000,
   'chat.web_search.compression.method': 'cutoff',
   'chat.web_search.default_fetch_urls_provider': 'jina',
@@ -303,6 +306,7 @@ export const PREFERENCE_LIFECYCLE = {
   'chat.process.auto_collapse': { inherit: 'never', restore: 'portable' },
   'agent.subagents.enabled': { inherit: 'never', restore: 'portable' },
   'agent.default_model_id': { inherit: 'never', restore: 'portable' },
+  'agent.fallback_model_ids': { inherit: 'never', restore: 'portable' },
   'chat.web_search.compression.cutoff_limit': { inherit: 'never', restore: 'portable' },
   'chat.web_search.compression.method': { inherit: 'never', restore: 'portable' },
   'chat.web_search.default_fetch_urls_provider': { inherit: 'never', restore: 'portable' },
