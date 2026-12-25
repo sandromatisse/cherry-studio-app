@@ -3,12 +3,14 @@ import {
   isErrorWithCode,
   statusCodes,
 } from '@react-native-google-signin/google-signin';
+import * as Device from 'expo-device';
 import { File, Paths } from 'expo-file-system';
-import { AppState, type AppStateStatus } from 'react-native';
+import { AppState, type AppStateStatus, Platform } from 'react-native';
 
 import type { DbService } from '@/backend/data/db/DbService';
 import type { PreferenceService } from '@/backend/data/PreferenceService';
 import type { AgentService } from '@/backend/data/services/AgentService';
+import { devicePermissions } from '@/backend/services/permissions';
 import type {
   MatisseSyncModule,
   MatisseSyncReport,
@@ -21,6 +23,13 @@ import { DriveAppDataClient, runSync, type SyncRecord } from './core';
 import { driveFetch } from './driveFetch';
 import { MobileConfigStore } from './mobileConfigStore';
 import { MobileSyncStore } from './mobileSyncStore';
+import {
+  type PhoneAlertDeps,
+  type PhoneAlertRegistration,
+  registerForPhoneAlerts,
+  sendToAlertService,
+  unregisterFromPhoneAlerts,
+} from './phoneAlerts';
 
 const logger = loggerService.withContext('MatisseSync');
 const DRIVE_APPDATA_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
@@ -37,6 +46,8 @@ interface PersistedState {
   name: string | null;
   lastSyncAt: number | null;
   lastReport: MatisseSyncReport | null;
+  /** This phone's registration for alerts from the PC (Lavoro finished, approval needed). */
+  alerts?: PhoneAlertRegistration | null;
 }
 
 const EMPTY: PersistedState = {
@@ -79,6 +90,7 @@ export class MatisseSyncRuntime implements MatisseSyncModule {
   private configured = false;
   private lastToken: string | null = null;
   private timer: ReturnType<typeof setInterval> | null = null;
+  private pushTokenSubscription: { remove(): void } | null = null;
   private appStateSubscription: { remove(): void } | null = null;
   private abort: AbortController | null = null;
 
@@ -161,6 +173,62 @@ export class MatisseSyncRuntime implements MatisseSyncModule {
       if (AppState.currentState === 'active' && this.persisted.email)
         void this.syncNow().catch(() => {});
     }, PERIODIC_MS);
+    try {
+      this.pushTokenSubscription =
+        this.notifications()?.addPushTokenListener(() => void this.refreshPhoneAlerts(true)) ??
+        null;
+    } catch (error) {
+      logger.warn('Push token updates unavailable', error as Error);
+    }
+  }
+
+  private notifications(): typeof import('expo-notifications') | null {
+    if (Platform.OS !== 'android') return null;
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- lazy native-module load
+    return require('expo-notifications') as typeof import('expo-notifications');
+  }
+
+  private phoneAlertDeps(): PhoneAlertDeps {
+    return {
+      getAccessToken: (force) => this.accessToken(force),
+      getDeviceToken: async () => {
+        const notifications = this.notifications();
+        if (!notifications) return null;
+        let permission = await notifications.getPermissionsAsync();
+        if (!permission.granted && permission.canAskAgain) {
+          await devicePermissions.requestNotificationPermissionIfUndetermined(() => true);
+          permission = await notifications.getPermissionsAsync();
+        }
+        if (!permission.granted) return null;
+        try {
+          const { data } = await notifications.getDevicePushTokenAsync();
+          return typeof data === 'string' && data ? data : null;
+        } catch (error) {
+          // Builds without the Firebase configuration cannot receive alerts.
+          logger.warn('Firebase device token unavailable', error as Error);
+          return null;
+        }
+      },
+      deviceName: () => Device.modelName,
+      now: () => Date.now(),
+      send: sendToAlertService,
+    };
+  }
+
+  /** Keeps this phone registered for alerts from the PC of the same Google account. */
+  private async refreshPhoneAlerts(force = false): Promise<void> {
+    const email = this.persisted.email;
+    if (!email) return;
+    try {
+      const previous = this.persisted.alerts ?? null;
+      const next = await registerForPhoneAlerts(this.phoneAlertDeps(), email, previous, force);
+      if (next !== previous && this.persisted.email === email) {
+        this.persisted.alerts = next;
+        await this.save();
+      }
+    } catch (error) {
+      logger.warn('Phone alert registration failed', error as Error);
+    }
   }
 
   async signIn(): Promise<boolean> {
@@ -189,6 +257,14 @@ export class MatisseSyncRuntime implements MatisseSyncModule {
   async signOut(): Promise<void> {
     this.abort?.abort();
     await this.running?.catch(() => {});
+    const alerts = this.persisted.alerts;
+    if (alerts) {
+      try {
+        await unregisterFromPhoneAlerts(this.phoneAlertDeps(), alerts);
+      } catch (error) {
+        logger.warn('Could not stop PC alerts for this phone', error as Error);
+      }
+    }
     try {
       await GoogleSignin.signOut();
     } catch (error) {
@@ -282,6 +358,7 @@ export class MatisseSyncRuntime implements MatisseSyncModule {
       this.persisted.lastSyncAt = Date.now();
       this.persisted.lastReport = report;
       await this.save();
+      void this.refreshPhoneAlerts();
       this.emit({
         syncing: false,
         lastSyncAt: this.persisted.lastSyncAt,
@@ -310,6 +387,7 @@ export class MatisseSyncRuntime implements MatisseSyncModule {
     await this.running?.catch(() => {});
     if (this.timer) clearInterval(this.timer);
     this.appStateSubscription?.remove();
+    this.pushTokenSubscription?.remove();
     this.started = false;
   }
 }

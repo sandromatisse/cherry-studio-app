@@ -89,7 +89,14 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         ],
       },
     },
-    android: { ...config.android, package: `${config.android!.package}${suffix}` },
+    android: {
+      ...config.android,
+      package: `${config.android!.package}${suffix}`,
+      // Matisse: Firebase (progetto "matisse-avvisi") per gli avvisi del PC sul telefono.
+      ...(process.env.MATISSE_BUILD === 'true' && !suffix
+        ? { googleServicesFile: './plugins/matisse/google-services.json' }
+        : {}),
+    },
     plugins: [
       [
         './scripts/withAppUpdates.js',

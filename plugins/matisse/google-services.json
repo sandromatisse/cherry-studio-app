@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "631111890654",
+    "project_id": "matisse-avvisi",
+    "storage_bucket": "matisse-avvisi.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:631111890654:android:316882f32d8123cd9cf44f",
+        "android_client_info": {
+          "package_name": "com.matisse.studio"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyByoqFlUrIIak7R0Ap1Bv6QtsSC49uzMvs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
