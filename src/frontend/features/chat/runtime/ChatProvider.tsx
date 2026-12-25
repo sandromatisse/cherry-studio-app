@@ -52,6 +52,7 @@ import {
 } from './AgentSessionChatClient';
 import { ChatComposers, type ComposerSeed, type PendingChatSend } from './ChatComposers';
 import { localImageResult } from './localImageResult';
+import { announceSentReply } from './sentReplies';
 import {
   markDeletedMessagesInHistory,
   resetAgentMessageHistoryHead,
@@ -571,6 +572,10 @@ export function useAgentChatControls(
         });
         if (!sessionId && sshDraftId) void ssh.releaseDraftTarget(sshDraftId).catch(() => {});
         composer.finish(request.userMessageId, true);
+        announceSentReply({
+          sessionId: request.sessionId,
+          assistantMessageId: request.assistantMessageId,
+        });
       } catch (error) {
         // The SSH runtime queues this behind any attachment still in progress.
         if (startedSshAttachment) void ssh.selectTarget(request.sessionId, null).catch(() => {});

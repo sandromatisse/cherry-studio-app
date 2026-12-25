@@ -57,7 +57,7 @@ export function createSystemDictationEngine({
       }
     },
 
-    async start({ language, signal, onText, onLevel }) {
+    async start({ language, signal, onText, onLevel, endOnPause }) {
       // Recheck at the action boundary, before requesting microphone access or starting capture.
       if (recognitionStatus() === 'needs-setup') {
         throw new VoiceError(
@@ -139,7 +139,7 @@ export function createSystemDictationEngine({
         ExpoSpeechRecognitionModule.start({
           lang: language,
           interimResults: true,
-          continuous: true,
+          continuous: !endOnPause,
           addsPunctuation: true,
           iosTaskHint: 'dictation',
           volumeChangeEventOptions: { enabled: true, intervalMillis: 100 },

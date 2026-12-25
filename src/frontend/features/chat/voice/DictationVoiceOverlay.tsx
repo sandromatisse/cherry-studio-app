@@ -16,7 +16,7 @@ function selectDraft(draft: string) {
 }
 
 /** Isolated leaf subscriber so live speech captions never re-render `VoiceVisualizer` or buttons. */
-function DictationTranscript() {
+export function DictationTranscript() {
   const transcript = useComposerDraftSelector(selectDraft);
   if (transcript.length === 0) return null;
 

@@ -83,58 +83,65 @@ export function useDictation() {
     [alert, openSettings, router, showDictationSetup, t, toast],
   );
 
-  const start = useCallback(async () => {
-    if (active.current) return;
-    const controller = new AbortController();
-    const base = getState().draft;
-    const owner: ActiveDictation = { controller, ownsDraft: true, revertDraftOnAbort: false };
-    active.current = owner;
-    let written = base;
-    const write = (next: string) => {
-      if (!owner.ownsDraft) return;
-      const expected = written;
-      written = next;
-      setDraft((current) => (owner.ownsDraft && current === expected ? next : current));
-    };
-    setState('starting');
-    try {
-      owner.session = await voice.startDictation({
-        signal: controller.signal,
-        onText: (text) => {
-          if (!controller.signal.aborted) write(appendUtterance(base, text));
-        },
-        onLevel: (nextLevel) => {
-          if (active.current === owner && !controller.signal.aborted) updateLevel(nextLevel);
-        },
-        onTranscribing: () => {
-          if (!controller.signal.aborted) setState('finishing');
-        },
-      });
-      if (!controller.signal.aborted) {
-        setState('listening');
-        haptics.light();
-      }
-      const text = await owner.session.result;
-      controller.signal.throwIfAborted();
-      write(appendUtterance(base, text));
-    } catch (error) {
-      if (owner.revertDraftOnAbort) {
-        write(base);
-      } else if (!controller.signal.aborted) {
-        if (written !== base) {
-          toast.show({ label: t('voice.dictation.interruptedKeptDraft') });
-        } else {
-          report(error);
+  /** Resolves true when capture ended with text in the draft that dictation still owns. */
+  const start = useCallback(
+    async (options?: { endOnPause?: boolean }): Promise<boolean> => {
+      if (active.current) return false;
+      const controller = new AbortController();
+      const base = getState().draft;
+      const owner: ActiveDictation = { controller, ownsDraft: true, revertDraftOnAbort: false };
+      active.current = owner;
+      let written = base;
+      const write = (next: string) => {
+        if (!owner.ownsDraft) return;
+        const expected = written;
+        written = next;
+        setDraft((current) => (owner.ownsDraft && current === expected ? next : current));
+      };
+      setState('starting');
+      try {
+        owner.session = await voice.startDictation({
+          signal: controller.signal,
+          ...(options?.endOnPause === true ? { endOnPause: true } : {}),
+          onText: (text) => {
+            if (!controller.signal.aborted) write(appendUtterance(base, text));
+          },
+          onLevel: (nextLevel) => {
+            if (active.current === owner && !controller.signal.aborted) updateLevel(nextLevel);
+          },
+          onTranscribing: () => {
+            if (!controller.signal.aborted) setState('finishing');
+          },
+        });
+        if (!controller.signal.aborted) {
+          setState('listening');
+          haptics.light();
+        }
+        const text = await owner.session.result;
+        controller.signal.throwIfAborted();
+        write(appendUtterance(base, text));
+        return owner.ownsDraft && written !== base;
+      } catch (error) {
+        if (owner.revertDraftOnAbort) {
+          write(base);
+        } else if (!controller.signal.aborted) {
+          if (written !== base) {
+            toast.show({ label: t('voice.dictation.interruptedKeptDraft') });
+          } else {
+            report(error);
+          }
+        }
+        return false;
+      } finally {
+        if (active.current === owner) {
+          active.current = null;
+          setState('idle');
+          updateLevel(0);
         }
       }
-    } finally {
-      if (active.current === owner) {
-        active.current = null;
-        setState('idle');
-        updateLevel(0);
-      }
-    }
-  }, [getState, report, setDraft, t, toast, updateLevel, voice]);
+    },
+    [getState, report, setDraft, t, toast, updateLevel, voice],
+  );
 
   const stop = useCallback(() => {
     const session = active.current?.session;

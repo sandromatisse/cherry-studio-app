@@ -68,6 +68,17 @@ test('accepts a vendor recognizer and leaves service selection to Android', asyn
   expect(native.start.mock.calls[0][0]).not.toHaveProperty('androidRecognitionServicePackage');
 });
 
+test('a conversation turn ends at the first pause', async () => {
+  await createSystemDictationEngine({ permissions: queue }).start({
+    language: 'it-IT',
+    signal: new AbortController().signal,
+    onText: jest.fn(),
+    onLevel: jest.fn(),
+    endOnPause: true,
+  });
+  expect(native.start).toHaveBeenCalledWith(expect.objectContaining({ continuous: false }));
+});
+
 test('reports unsupported when Android has no recognition service', async () => {
   native.isRecognitionAvailable.mockReturnValue(false);
   const engine = createSystemDictationEngine({ permissions: queue });

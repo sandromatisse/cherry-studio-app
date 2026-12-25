@@ -19,6 +19,7 @@ export type DictationStart = {
   onText(text: string): void;
   onLevel(level: number): void;
   onTranscribing?(): void;
+  endOnPause?: boolean;
 };
 
 /** One way of turning speech into text. Adapters own their native resources and permissions. */

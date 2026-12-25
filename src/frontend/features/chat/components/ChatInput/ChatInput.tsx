@@ -788,6 +788,7 @@ const TextChatInput = memo(function TextChatInput({
                 ) : undefined
               }
               dictation
+              voiceConversation={mode === 'standard'}
             />
           </ChatInputComposer>
         </ChatInputEffortOverlay>

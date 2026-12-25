@@ -142,6 +142,8 @@ export type DictationOptions = VoiceRequestOptions & {
   onLevel?: (level: number) => void;
   /** Capture ended automatically and the engine is producing the final text. */
   onTranscribing?: () => void;
+  /** Ends capture at the first pause, for spoken conversation turns; other engines wait for `stop()`. */
+  endOnPause?: boolean;
 };
 
 export interface DictationSession {

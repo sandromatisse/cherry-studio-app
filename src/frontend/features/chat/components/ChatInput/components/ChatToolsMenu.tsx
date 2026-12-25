@@ -1,3 +1,4 @@
+import AudioLinesIcon from '@cherrystudio/app-icons/icons/audio-lines';
 import CameraIcon from '@cherrystudio/app-icons/icons/camera';
 import FileTextIcon from '@cherrystudio/app-icons/icons/file-text';
 import ImagesIcon from '@cherrystudio/app-icons/icons/images';
@@ -13,7 +14,7 @@ import {
 } from '@cherrystudio/ui/components';
 import { ContentStack } from '@cherrystudio/ui/layout';
 import { useIsFocused } from 'expo-router';
-import { type ReactNode, useCallback, useMemo, useRef, useState } from 'react';
+import { type ReactNode, use, useCallback, useMemo, useRef, useState } from 'react';
 import { type ViewInstance } from 'react-native';
 
 import { FeatureGuideTarget, useRecordGuideAction } from '@/frontend/appShell/featureGuide';
@@ -30,6 +31,7 @@ import { imageEditorLabels } from '@/frontend/utils/imageEditorLabels';
 import { loggerService } from '@/shared/core/logger/LoggerService';
 import { imageEditGeometry } from '@/shared/utils/imageEditGeometry';
 
+import { VoiceConversationContext } from '../../../voice/VoiceConversationContext';
 import { FilePickerBottomSheet } from './FilePickerBottomSheet';
 
 const logger = loggerService.withContext('ChatToolsMenu');
@@ -72,6 +74,7 @@ export function ChatToolsMenu<TPanel extends string = never>({
   renderRows?: (controller: ChatToolsMenuController<TPanel>) => ReactNode;
 }) {
   const { t } = useI18n();
+  const voiceConversation = use(VoiceConversationContext);
   const { toast } = useToast();
   const recordGuideAction = useRecordGuideAction();
   const focused = useIsFocused();
@@ -240,20 +243,24 @@ export function ChatToolsMenu<TPanel extends string = never>({
         testID="chat-tools-sheet"
       >
         <ActionList>
-          {media !== 'none' ? (
+          {media !== 'none' || voiceConversation ? (
             <ActionList.Tiles>
-              <ActionList.Tile
-                disabled={mediaDisabled}
-                icon={<Glyph icon={CameraIcon} size="action" />}
-                label={t('chat.media.camera')}
-                onPress={() => openMedia(captureForCrop)}
-              />
-              <ActionList.Tile
-                disabled={mediaDisabled}
-                icon={<Glyph icon={ImagesIcon} size="action" />}
-                label={t('chat.media.photos')}
-                onPress={() => openMedia(openPhotoLibrary)}
-              />
+              {media !== 'none' ? (
+                <>
+                  <ActionList.Tile
+                    disabled={mediaDisabled}
+                    icon={<Glyph icon={CameraIcon} size="action" />}
+                    label={t('chat.media.camera')}
+                    onPress={() => openMedia(captureForCrop)}
+                  />
+                  <ActionList.Tile
+                    disabled={mediaDisabled}
+                    icon={<Glyph icon={ImagesIcon} size="action" />}
+                    label={t('chat.media.photos')}
+                    onPress={() => openMedia(openPhotoLibrary)}
+                  />
+                </>
+              ) : null}
               {media === 'all' ? (
                 <ActionList.Tile
                   disabled={mediaDisabled}
@@ -261,6 +268,13 @@ export function ChatToolsMenu<TPanel extends string = never>({
                   label={t('chat.media.file')}
                   onPress={() => setActivePanel({ kind: 'files' })}
                   ref={fileRef}
+                />
+              ) : null}
+              {voiceConversation ? (
+                <ActionList.Tile
+                  icon={<Glyph icon={AudioLinesIcon} size="action" />}
+                  label={t('voice.conversation.start')}
+                  onPress={() => closeMenu(voiceConversation.start)}
                 />
               ) : null}
             </ActionList.Tiles>

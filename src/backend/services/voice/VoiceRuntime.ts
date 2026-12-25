@@ -412,6 +412,7 @@ export function createVoiceRuntime({
             onText: (text) => options?.onText?.(text),
             onLevel: (level) => options?.onLevel?.(level),
             onTranscribing: () => options?.onTranscribing?.(),
+            ...(options?.endOnPause ? { endOnPause: true } : {}),
           }),
         );
         const result = track(session.result);
