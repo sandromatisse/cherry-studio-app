@@ -125,6 +125,7 @@ export function createBackend(
     }: typeof import('@/backend/services/agents/agentData') = require('@/backend/services/agents/agentData');
     return new MatisseSyncRuntime({
       dbService,
+      preference: services.preference,
       agents: createAgentData(dbService, services.preference, () =>
         infrastructure.cloud.getState(),
       ),

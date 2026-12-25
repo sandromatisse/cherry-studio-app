@@ -7,6 +7,7 @@ import { File, Paths } from 'expo-file-system';
 import { AppState, type AppStateStatus } from 'react-native';
 
 import type { DbService } from '@/backend/data/db/DbService';
+import type { PreferenceService } from '@/backend/data/PreferenceService';
 import type { AgentService } from '@/backend/data/services/AgentService';
 import type {
   MatisseSyncModule,
@@ -15,8 +16,10 @@ import type {
 } from '@/shared/contracts/matisseSync';
 import { loggerService } from '@/shared/core/logger/LoggerService';
 
+import { type ConfigSyncState, runConfigSync } from './configSync';
 import { DriveAppDataClient, runSync, type SyncRecord } from './core';
 import { driveFetch } from './driveFetch';
+import { MobileConfigStore } from './mobileConfigStore';
 import { MobileSyncStore } from './mobileSyncStore';
 
 const logger = loggerService.withContext('MatisseSync');
@@ -27,6 +30,8 @@ const FOREGROUND_MIN_GAP_MS = 60 * 1000;
 interface PersistedState {
   version: 1;
   records: Record<string, SyncRecord>;
+  /** Agreement on providers, keys and default model, shared through the account. */
+  config?: ConfigSyncState;
   inboxAgentId: string | null;
   email: string | null;
   name: string | null;
@@ -50,6 +55,7 @@ function stateFile(): File {
 
 export interface MatisseSyncRuntimeDeps {
   dbService: DbService;
+  preference: Pick<PreferenceService, 'set'>;
   agents: Pick<AgentService, 'createTx'>;
   deleteSession(sessionId: string): Promise<void>;
   inboxAgentName(): string;
@@ -228,6 +234,26 @@ export class MatisseSyncRuntime implements MatisseSyncModule {
     this.abort = abort;
     this.emit({ syncing: true });
     try {
+      const drive = new DriveAppDataClient((force) => this.accessToken(force), driveFetch);
+      // Keys and providers first, so a new phone can answer before its chats arrive.
+      try {
+        const config: ConfigSyncState = this.persisted.config ?? { items: {} };
+        const result = await runConfigSync({
+          drive,
+          store: new MobileConfigStore({
+            dbService: this.deps.dbService,
+            preference: this.deps.preference,
+          }),
+          state: config,
+          origin: 'android',
+        });
+        this.persisted.config = config;
+        if (result.applied || result.removed || result.uploaded)
+          logger.info('Settings synced', { ...result });
+      } catch (error) {
+        if (abort.signal.aborted) throw error;
+        logger.warn('Settings sync failed', error as Error);
+      }
       const store = new MobileSyncStore({
         dbService: this.deps.dbService,
         agents: this.deps.agents,
@@ -240,7 +266,7 @@ export class MatisseSyncRuntime implements MatisseSyncModule {
         inboxAgentName: this.deps.inboxAgentName(),
       });
       const report = await runSync({
-        drive: new DriveAppDataClient((force) => this.accessToken(force), driveFetch),
+        drive,
         store,
         origin: 'android',
         signal: abort.signal,
