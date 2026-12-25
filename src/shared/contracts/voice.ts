@@ -47,7 +47,7 @@ export function automaticVoiceEnginesForCapability(
   );
 }
 
-/** Dictation is opt-in; speech finds a supported engine; transcription defaults to SenseVoice. */
+/** Dictation defaults to the system engine; speech finds a supported engine; transcription defaults to SenseVoice. */
 export const VOICE_ENGINE_PREFERENCE = {
   dictation: 'feature.voice.dictation_engine',
   speech: 'feature.voice.speech_engine',

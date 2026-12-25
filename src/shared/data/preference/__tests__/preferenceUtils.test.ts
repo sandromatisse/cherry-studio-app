@@ -94,8 +94,8 @@ test('the last desktop dispatch target is device-local and defaults to null', ()
   expect(DEVICE_LOCAL_PREFERENCE_KEYS).toContain(key);
 });
 
-test('dictation is opt-in and voice engine choices stay on the device', () => {
-  expect(getDefaultValue('feature.voice.dictation_engine')).toBeNull();
+test('dictation starts on the system engine and voice engine choices stay on the device', () => {
+  expect(getDefaultValue('feature.voice.dictation_engine')).toBe('system');
   expect(getDefaultValue('feature.voice.speech_engine')).toBeNull();
   expect(getDefaultValue('feature.voice.background_reading')).toBe(false);
   expect(getDefaultValue('feature.voice.system_voice')).toBe('');

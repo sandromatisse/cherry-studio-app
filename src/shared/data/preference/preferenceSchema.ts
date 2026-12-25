@@ -243,7 +243,8 @@ export const PreferenceDefaults = {
   'feature.paintings.default_model_id': null,
   'feature.translate.model_id': null,
   'chat.deepseek.safety_check': false,
-  'feature.voice.dictation_engine': null,
+  // Matisse Studio: the microphone is on from the start, using the phone's own speech recognition.
+  'feature.voice.dictation_engine': 'system',
   'feature.voice.dictation_language': null,
   'feature.voice.speech_engine': null,
   [SPEECH_PLAYBACK_RATE_PREFERENCE]: DEFAULT_SPEECH_PLAYBACK_RATE,
