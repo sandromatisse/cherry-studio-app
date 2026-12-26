@@ -1,8 +1,10 @@
 {
   "it-it": {
-    "onboarding.intro.description": "Configura il tuo provider di IA per iniziare."
+    "onboarding.intro.description": "Configura il tuo provider di IA per iniziare.",
+    "settings.fontSize.previewMarkdown": "## Anteprima Markdown\n\nQuesto è il corpo del testo con **grassetto**, *corsivo* e un [link](https://www.gruppouno.it).\n\n> Ogni stile cambia in base alla dimensione selezionata.\n\n- Voce dell’elenco\n- `Codice in linea`\n\n```ts\nconst greeting = 'Ciao, Matisse!';\n```"
   },
   "en-us": {
-    "onboarding.intro.description": "Set up your AI provider to get started."
+    "onboarding.intro.description": "Set up your AI provider to get started.",
+    "settings.fontSize.previewMarkdown": "## Markdown preview\n\nThis is body text with **bold**, *italic*, and a [link](https://www.gruppouno.it).\n\n> Every content style changes with the selected size.\n\n- List item\n- `Inline code`\n\n```ts\nconst greeting = 'Hello, Matisse!';\n```"
   }
 }

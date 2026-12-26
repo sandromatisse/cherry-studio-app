@@ -27,6 +27,7 @@ import {
   type AutoModelTurnPlan,
 } from '@/shared/contracts/cloudAutoRouter';
 import { readKnownAiFinishReason } from '@/shared/utils/aiFailure';
+import { APP_CLIENT_NAME, APP_HOME_URL } from '@/shared/utils/matisseBuild';
 
 import type { TraceSpan } from '../../../observability';
 import type { RuntimeModel, RuntimeOptions, RuntimeUsageReport } from '../types';
@@ -75,7 +76,7 @@ type PiRequestConfiguration = (
 export function cherryClientIdentity(): ClientIdentity {
   return {
     userAgent: { custom: defaultAppHeaders()['User-Agent']! },
-    attribution: { name: 'CherryStudioMobile', url: 'https://cherry-ai.com' },
+    attribution: { name: APP_CLIENT_NAME, url: APP_HOME_URL },
   };
 }
 

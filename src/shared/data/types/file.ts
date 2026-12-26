@@ -1,5 +1,7 @@
 import * as z from 'zod';
 
+import { APP_BRAND_NAME } from '@/shared/utils/matisseBuild';
+
 /**
  * Mobile-native file model.
  *
@@ -37,7 +39,7 @@ export type MediaType = z.infer<typeof MediaTypeSchema>;
 export const FALLBACK_MEDIA_TYPE = 'application/octet-stream';
 
 /** File-property author for application-produced documents, separate from AI service identity. */
-export const GENERATED_FILE_AUTHOR = 'Cherry Studio';
+export const GENERATED_FILE_AUTHOR = APP_BRAND_NAME;
 
 /**
  * Stable provenance retained after a file leaves its originating message or

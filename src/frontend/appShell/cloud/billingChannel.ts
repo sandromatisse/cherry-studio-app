@@ -6,6 +6,7 @@ import type {
   CloudStoreProvider,
 } from '@/shared/contracts/cloud';
 import { resolveCloudDistributionChannel } from '@/shared/contracts/cloudDistributionChannel';
+import { IS_MATISSE_BUILD } from '@/shared/utils/matisseBuild';
 
 import { getImplementedBillingMethods } from './storeBillingClient';
 
@@ -211,6 +212,8 @@ export function canShowCloudUpgradeEntries({
   billingState?: CloudBillingMethodsState;
   implementedMethods?: readonly CloudBillingMethod[];
 }): boolean {
+  // Matisse Studio sells nothing: no Cherry subscription is ever offered.
+  if (IS_MATISSE_BUILD) return false;
   const channel = resolveCloudDistributionChannel({ platform, updateChannel: distributionChannel });
   const resolution = resolveCloudBillingResolution({
     platform,

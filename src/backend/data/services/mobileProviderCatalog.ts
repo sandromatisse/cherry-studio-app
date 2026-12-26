@@ -10,6 +10,7 @@ import type {
   ProviderAuthMethod,
   ProviderModelListSource,
 } from '@/shared/data/types/provider';
+import { IS_MATISSE_BUILD } from '@/shared/utils/matisseBuild';
 
 export type MobileProviderConfig = Omit<ProviderConfig, 'endpointConfigs'> & {
   endpointConfigs?: Record<string, RegistryEndpointConfig>;
@@ -262,6 +263,7 @@ const mobileProviderExtensions: Record<string, Partial<MobileProviderConfig>> = 
 
 // Preserve Mobile's promoted provider order while the rest follows the published catalog.
 const promotedIds = ['cherryin', 'radeon-cloud'];
+const MATISSE_HIDDEN_PROVIDER_IDS = new Set(['cherryin']);
 
 type MobileProviderCatalog = {
   version: typeof bundledProviders.version;
@@ -304,7 +306,8 @@ function getCatalog(): MobileProviderCatalog {
       return provider ? [provider] : [];
     }),
     ...[...providersById.values()].filter((provider) => !promotedIds.includes(provider.id)),
-  ];
+    // Matisse Studio does not offer Cherry's own model service; an installed one still resolves.
+  ].filter((provider) => !IS_MATISSE_BUILD || !MATISSE_HIDDEN_PROVIDER_IDS.has(provider.id));
 
   cachedCatalog = {
     version: bundledProviders.version,

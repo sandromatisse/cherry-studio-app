@@ -3,9 +3,19 @@ import { useCallback } from 'react';
 
 import { useI18n } from '@/frontend/i18n';
 import type { ExportWatermark, ExportWatermarkStyle } from '@/shared/contracts/fileExport';
+import { IS_MATISSE_BUILD } from '@/shared/utils/matisseBuild';
 
-import { EXPORT_BRAND, EXPORT_BRAND_LOGOS } from './exportBrand';
+import {
+  EXPORT_BRAND as CHERRY_EXPORT_BRAND,
+  EXPORT_BRAND_LOGOS as CHERRY_EXPORT_BRAND_LOGOS,
+} from './exportBrand';
+import { MATISSE_EXPORT_BRAND, MATISSE_EXPORT_BRAND_LOGOS } from './exportBrandMatisse';
 import { useExportWatermarkStyle } from './useExportWatermarkStyle';
+
+const EXPORT_BRAND = IS_MATISSE_BUILD ? MATISSE_EXPORT_BRAND : CHERRY_EXPORT_BRAND;
+const EXPORT_BRAND_LOGOS = IS_MATISSE_BUILD
+  ? MATISSE_EXPORT_BRAND_LOGOS
+  : CHERRY_EXPORT_BRAND_LOGOS;
 
 export function useExportWatermark(
   style?: ExportWatermarkStyle,

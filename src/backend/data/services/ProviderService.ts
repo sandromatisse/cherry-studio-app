@@ -52,6 +52,7 @@ import {
   DEFAULT_PROVIDER_SETTINGS,
 } from '@/shared/data/types/provider';
 import { fnv1a32 } from '@/shared/utils/fnv1a';
+import { IS_MATISSE_BUILD } from '@/shared/utils/matisseBuild';
 import { resolveAuthOptional } from '@/shared/utils/providerAuth';
 import { normalizeProviderLogoKey } from '@/shared/utils/providerLogo';
 import { isVertexProjectEndpoint } from '@/shared/utils/vertexAuth';
@@ -525,7 +526,8 @@ export class ProviderService {
 
     return rows
       .filter(isMobileSupportedProviderRow)
-      .map((row) => rowToProvider(decodeProviderRow(row)));
+      .map((row) => rowToProvider(decodeProviderRow(row)))
+      .filter((provider) => !IS_MATISSE_BUILD || provider.id !== CLOUD_PROVIDER_ID);
   }
 
   async listPage(query: ProviderListPageQuery = {}): Promise<CursorPaginationResponse<Provider>> {
@@ -549,6 +551,8 @@ export class ProviderService {
     if (cursor) {
       conditions.push(afterProviderCursor(cursor));
     }
+    // Matisse Studio has no Cherry account, so Cherry's model service is never listed.
+    if (IS_MATISSE_BUILD) conditions.push(ne(userProviderTable.providerId, CLOUD_PROVIDER_ID));
 
     const rows = await this.dbService.withRead((sqlite) =>
       readSqliteRows(

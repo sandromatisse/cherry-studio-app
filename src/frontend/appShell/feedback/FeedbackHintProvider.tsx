@@ -13,6 +13,7 @@ import {
 import { usePrivacyConsentPending } from '@/frontend/appShell/privacy';
 import { useI18n } from '@/frontend/i18n';
 import { getAppState, observeAppLifecycle } from '@/frontend/utils/appLifecycle';
+import { IS_MATISSE_BUILD } from '@/shared/utils/matisseBuild';
 
 import { supportsDiagnosticMotion } from '../../../../modules/diagnostics';
 import { useShakeFeedbackPreference } from './useShakeFeedbackPreference';
@@ -69,6 +70,8 @@ export function FeedbackHintProvider({ children }: PropsWithChildren) {
       }
 
       if (
+        // Feedback goes to Cherry: Matisse Studio never suggests it.
+        IS_MATISSE_BUILD ||
         hasShown.current ||
         enabled ||
         decision !== 'unseen' ||

@@ -26,6 +26,7 @@ import { useCloud, useCloudForegroundRefresh } from '@/frontend/hooks/useCloud';
 import { useI18n } from '@/frontend/i18n';
 import { observeAppLifecycle } from '@/frontend/utils/appLifecycle';
 import { type CloudState, getActiveCloudEntitlements } from '@/shared/contracts/cloud';
+import { IS_MATISSE_BUILD } from '@/shared/utils/matisseBuild';
 
 import { canShowCloudUpgradeEntries } from './billingChannel';
 import { CloudAvatarRing } from './CloudAvatarRing';
@@ -182,9 +183,14 @@ export function AccountAvatarMenu({
     return (
       <>
         <SignInButton
-          accessibilityLabel={t('account.login.signIn')}
+          accessibilityLabel={t(
+            IS_MATISSE_BUILD ? 'settings.profile.title' : 'account.login.signIn',
+          )}
           disabled={disabled || account.isBusy}
-          onPress={() => openSignIn()}
+          // Matisse Studio has no Cherry account: the avatar opens the profile instead.
+          onPress={() =>
+            IS_MATISSE_BUILD ? navigateToSettingsSubpage('/settings/profile') : openSignIn()
+          }
           testID={testID}
         >
           {avatarImage}

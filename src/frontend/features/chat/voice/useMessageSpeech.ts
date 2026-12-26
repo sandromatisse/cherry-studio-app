@@ -15,6 +15,7 @@ import {
   type SpeechSourceRef,
   type VoiceActivity,
 } from '@/shared/contracts/voice';
+import { APP_BRAND_NAME } from '@/shared/utils/matisseBuild';
 
 export type SpeechContext = {
   title?: string;
@@ -96,7 +97,7 @@ export function useMessageSpeech(
         // Never leak user-derived conversation titles or prose onto lock screen/notification media cards.
         systemLabels: {
           title: genericTitle,
-          subtitle: 'Cherry Studio',
+          subtitle: APP_BRAND_NAME,
           channelName: genericTitle,
           play: t('voice.speech.resume'),
           pause: t('voice.speech.pause'),

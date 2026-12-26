@@ -58,6 +58,7 @@ import {
   type TeamSessionRef,
   type TeamSubmission,
 } from '@/shared/contracts/teamAgent';
+import { IS_MATISSE_BUILD } from '@/shared/utils/matisseBuild';
 
 import { ChatScreenFrame } from '../components/ChatScreenFrame';
 import { ChatWorkspace, RemoteAssistantMessageUsage } from '../components/ChatWorkspace';
@@ -143,10 +144,14 @@ export function TeamChatScreen() {
           <ContentState.Empty
             title={t('teamAgent.title')}
             description={t('teamAgent.accountRequired')}
-            primaryAction={{
-              children: t('account.login.signIn'),
-              onPress: () => router.push('/login'),
-            }}
+            primaryAction={
+              IS_MATISSE_BUILD
+                ? undefined
+                : {
+                    children: t('account.login.signIn'),
+                    onPress: () => router.push('/login'),
+                  }
+            }
           />
         </StateRegion>
       </ChatScreenFrame>

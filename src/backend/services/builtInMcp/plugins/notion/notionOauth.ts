@@ -11,6 +11,7 @@ import * as z from 'zod';
 import { createFetchBridge, isHttpError } from '@/backend/services/http';
 import { createPkceChallenge, nativeCallbackUrl, randomOauthValue } from '@/backend/utils/oauth';
 import { PluginError } from '@/shared/contracts/plugins';
+import { APP_BRAND_NAME, APP_HOME_URL } from '@/shared/utils/matisseBuild';
 
 import type { PluginAuthorizationStore } from '../../authorization/pluginAuthorization';
 import { createOfficialMcpClient } from '../../transport/createOfficialMcpClient';
@@ -149,8 +150,8 @@ async function getApplication(store: PluginAuthorizationStore, signal: AbortSign
         metadata: discovered,
         fetchFn,
         clientMetadata: {
-          client_name: 'Cherry Studio',
-          client_uri: 'https://github.com/CherryHQ/cherry-studio-app',
+          client_name: APP_BRAND_NAME,
+          client_uri: APP_HOME_URL,
           redirect_uris: [redirect],
           grant_types: ['authorization_code', 'refresh_token'],
           response_types: ['code'],

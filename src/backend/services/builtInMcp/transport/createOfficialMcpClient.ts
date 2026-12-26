@@ -10,6 +10,7 @@ import { fetch as expoFetch } from 'expo/fetch';
 
 import { linkAbortSignals } from '@/backend/utils/linkAbortSignals';
 import { PluginError } from '@/shared/contracts/plugins';
+import { APP_BRAND_NAME } from '@/shared/utils/matisseBuild';
 
 import type { PluginClient, PluginClientContext } from '../pluginDefinition';
 
@@ -142,7 +143,7 @@ export async function createOfficialMcpClient(
     }
   };
   const client = new Client({
-    name: 'Cherry Studio',
+    name: APP_BRAND_NAME,
     version: Constants.expoConfig?.version ?? 'unknown',
   });
   const transport = new StreamableHTTPClientTransport(endpoint, {

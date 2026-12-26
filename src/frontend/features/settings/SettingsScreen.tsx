@@ -269,11 +269,14 @@ export default function SettingsScreen() {
             onPress={() => router.push('/settings/trash')}
             testID="settings-trash"
           />
-          <Section.Item
-            label={t('settings.privacy.title')}
-            leading={<Glyph icon={ShieldIcon} />}
-            onPress={() => router.push('/settings/privacy')}
-          />
+          {/* Reports, data collection and shake feedback all go to Cherry: not in Matisse Studio. */}
+          {MATISSE_BUILD ? null : (
+            <Section.Item
+              label={t('settings.privacy.title')}
+              leading={<Glyph icon={ShieldIcon} />}
+              onPress={() => router.push('/settings/privacy')}
+            />
+          )}
           <Section.Item
             label={t('settings.items.aboutUs')}
             leading={<Glyph icon={InfoIcon} />}

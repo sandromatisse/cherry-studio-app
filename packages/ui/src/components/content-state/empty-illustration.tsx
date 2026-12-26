@@ -12,13 +12,10 @@ type Palette = {
   white: string;
 };
 
-// The original curved strokes and crest from assets/cherry-studio-splash-logo.svg.
-const CHERRY_CURVE =
-  'M101.23,205.1c-14.47,0-28.11-5.79-38.41-16.29-10.3-10.51-15.98-24.41-15.98-39.16s5.67-28.65,15.98-39.16c10.3-10.51,23.95-16.29,38.41-16.29s28.34,5.92,38.46,16.24c7.54,7.69,7.54,20.16,0,27.85-7.54,7.69-19.77,7.69-27.31,0-2.93-2.99-7-4.71-11.15-4.71-8.54,0-15.76,7.36-15.76,16.07s7.22,16.07,15.76,16.07c4.15,0,8.21-1.72,11.15-4.71,7.54-7.69,19.77-7.69,27.31,0,7.54,7.69,7.54,20.16,0,27.85-10.12,10.32-24.14,16.24-38.46,16.24Z';
-const CHERRY_SWIRL =
-  'M151.08,255.59c-14.46,0-28.11-5.79-38.41-16.29-10.3-10.51-15.98-24.41-15.98-39.16s5.81-28.89,15.93-39.21c7.54-7.69,19.77-7.69,27.31,0,7.54,7.69,7.54,20.16,0,27.85-2.93,2.99-4.62,7.13-4.62,11.36,0,8.71,7.22,16.07,15.76,16.07s15.76-7.36,15.76-16.07c0-3.08-.75-7.52-4.31-11.15-10.18-10.38-16.01-24.71-16.01-39.34s5.67-28.65,15.98-39.16c10.3-10.51,23.95-16.29,38.41-16.29s28.11,5.79,38.41,16.29c10.3,10.51,15.98,24.41,15.98,39.16s-5.81,28.89-15.93,39.21c-7.54,7.69-19.77,7.69-27.31,0-7.54-7.69-7.54-20.16,0-27.85,2.93-2.99,4.62-7.13,4.62-11.36,0-8.71-7.22-16.07-15.76-16.07s-15.76,7.36-15.76,16.07c0,4.26,1.71,8.45,4.7,11.49,10.07,10.27,15.62,24.12,15.62,39s-5.67,28.65-15.98,39.16c-10.3,10.51-23.95,16.29-38.41,16.29Z';
-const CHERRY_CREST =
-  'M151.08,100.65l-31.62-29.67c-4.86-4.56-5.11-12.2-.54-17.07,4.56-4.86,12.2-5.11,17.07-.54l12.66,11.89,17.98-22.23c4.19-5.18,11.8-5.99,16.98-1.79,5.18,4.19,5.99,11.8,1.79,16.98l-34.33,42.43Z';
+// Matisse Studio mark (an "M" with a dot) in the 300-unit box the illustrations place it in.
+const BRAND_MARK =
+  'M60,250 L60,72 Q60,48 82,56 L150,140 L218,56 Q240,48 240,72 L240,250 L200,250 L200,126 L150,186 L100,126 L100,250 Z';
+const BRAND_DOT = 'M150,30 a20,20 0 1,0 0.1,0 Z';
 
 function Connection({ brand, outline, surface, white }: Palette) {
   return (
@@ -31,7 +28,7 @@ function Connection({ brand, outline, surface, white }: Palette) {
       <G transform="rotate(-9 86 88)">
         <Rect x={40} y={42} width={91} height={91} rx={31} fill={surface} stroke={outline} />
         <Path
-          d={CHERRY_CURVE}
+          d={BRAND_MARK}
           fill={brand}
           fillOpacity={0.34}
           transform="translate(36 15) scale(.5)"
@@ -101,9 +98,8 @@ function Collection({ brand, outline, surface }: Palette) {
         stroke={outline}
       />
       <G fill={brand} transform="translate(102 89) scale(.185)">
-        <Path d={CHERRY_SWIRL} />
-        <Path d={CHERRY_CURVE} />
-        <Path d={CHERRY_CREST} />
+        <Path d={BRAND_MARK} />
+        <Path d={BRAND_DOT} />
       </G>
     </>
   );
@@ -134,7 +130,7 @@ function Trash({ brand, outline, surface }: Palette) {
         fill={surface}
         stroke={outline}
       />
-      <Path d={CHERRY_CURVE} fill={brand} transform="translate(105 83) scale(.23)" />
+      <Path d={BRAND_MARK} fill={brand} transform="translate(105 83) scale(.23)" />
       <G transform="rotate(-11 124 60)" stroke={outline}>
         <Path d="M113 53v-4a5 5 0 0 1 5-5h12a5 5 0 0 1 5 5v4" strokeWidth={2.5} />
         <Rect x={73} y={53} width={102} height={14} rx={7} fill={surface} />

@@ -26,6 +26,7 @@ import {
   type McpAppView,
 } from '@/shared/contracts/mcpApp';
 import { projectMcpModelContent } from '@/shared/contracts/mcpContent';
+import { APP_BRAND_NAME } from '@/shared/utils/matisseBuild';
 
 import { McpRuntimeToolError } from './mcpRuntimeAdapter';
 
@@ -93,7 +94,7 @@ export class McpAppRuntime {
     const signal = AbortSignal.any([abort.signal, ownerSignal]);
     const bridge = new AppBridge(
       null,
-      { name: 'Cherry Studio', version: Constants.expoConfig?.version ?? 'unknown' },
+      { name: APP_BRAND_NAME, version: Constants.expoConfig?.version ?? 'unknown' },
       {
         openLinks: {},
         serverTools: {},

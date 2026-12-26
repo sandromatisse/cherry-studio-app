@@ -69,6 +69,7 @@ function rowToConnection(row: DesktopConnectionRow): DesktopConnection {
     configuredEndpoints: row.configuredEndpoints,
     capabilities: row.grants.map((grant) => grant.domain),
     defaultName,
+    desktopIdentity: row.desktopIdentity,
     id: row.id,
     lastFetchedAt: row.lastFetchedAt,
     name: row.alias ?? defaultName,

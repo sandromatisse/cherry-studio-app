@@ -16,10 +16,12 @@ import {
   subscribeForegroundActivityAttention,
 } from './foregroundActivityAttention';
 import { useBackgroundActivityNavigation } from './useBackgroundActivityNavigation';
+import { useMatisseAlertNavigation } from './useMatisseAlertNavigation';
 
 /** Isolates notification subscriptions from the root navigator's render surface. */
 export function BackgroundActivityBridge() {
   useBackgroundActivityNavigation();
+  useMatisseAlertNavigation();
   const { toast } = useToast();
   const { alert } = useAlert();
   const { t } = useI18n();

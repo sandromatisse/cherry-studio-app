@@ -14,6 +14,7 @@ import { InlineSearch, useInlineSearch } from '@/frontend/components/InlineSearc
 import { useAgentTemplateCatalog } from '@/frontend/data/agentTemplates';
 import { useI18n } from '@/frontend/i18n';
 import { getSingleRouteParam } from '@/frontend/utils/routeParams';
+import { IS_MATISSE_BUILD } from '@/shared/utils/matisseBuild';
 
 import { MarketplaceList } from './components/MarketplaceList';
 import { SKILL_SOURCE_TITLES, SkillDiscoveryState } from './skills/MarketplaceSkills';
@@ -40,7 +41,8 @@ export function MarketplaceBrowseScreen() {
   const kind = getSingleRouteParam(params.kind);
   const initialQuery = getSingleRouteParam(params.query) ?? '';
   if (kind === 'skills' || (!kind && !Object.hasOwn(TEMPLATE_COLLECTION_TITLE_KEYS, id))) {
-    const source: SkillDiscoverySource = id === 'skills-sh' ? 'skills-sh' : 'cherryin';
+    const source: SkillDiscoverySource =
+      id === 'skills-sh' || IS_MATISSE_BUILD ? 'skills-sh' : 'cherryin';
     return (
       <SkillSourceList
         initialQuery={initialQuery}

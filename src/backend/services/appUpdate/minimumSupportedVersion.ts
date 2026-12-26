@@ -2,6 +2,7 @@ import { createMMKV } from 'react-native-mmkv';
 import { z } from 'zod';
 
 import { createHttpClient } from '@/backend/services/http';
+import { IS_MATISSE_BUILD } from '@/shared/utils/matisseBuild';
 
 import { compareReleaseVersions, parseReleaseVersion } from './releaseVersion';
 
@@ -33,7 +34,8 @@ export function createMinimumVersionPolicy(installed: string | null, lifetime: A
   };
 
   async function checkRequiredVersion(): Promise<string | null> {
-    if (!installed) return null;
+    // Cherry's minimum version is about Cherry releases, not Matisse Studio ones.
+    if (!installed || IS_MATISSE_BUILD) return null;
     let minimum: string | undefined;
     try {
       const { data } = await getHttpClient().request<unknown>({

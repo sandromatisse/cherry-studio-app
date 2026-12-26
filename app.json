@@ -138,7 +138,7 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "monochromeImage": "./assets/adaptive-icon-monochrome.png",
-        "backgroundColor": "#F65D5D"
+        "backgroundColor": "#1A4687"
       },
       "package": "com.matisse.studio",
       "predictiveBackGestureEnabled": false,

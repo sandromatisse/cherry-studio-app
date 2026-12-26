@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
 
 import { CLOUD_AUTO_MODEL_ID, CLOUD_PROVIDER_ID } from '@/shared/contracts/cloud';
+import { IS_MATISSE_BUILD } from '@/shared/utils/matisseBuild';
 import type { ModelSelectionPurpose } from '@/shared/utils/modelPurpose';
 
 import {
@@ -46,34 +47,38 @@ export function useModelPickerData({
             models: selectableModels,
             providers,
             searchText,
-          }).map((group) => {
-            if (group.provider.id !== CLOUD_PROVIDER_ID) return group;
-            const autoMeta = cloud.autoPolicy?.enabled ? cloud.autoPolicy.auto_model : undefined;
-            const mapped = group.items.map((item) => {
-              if (item.model.modelId === CLOUD_AUTO_MODEL_ID) {
+          })
+            .map((group) => {
+              if (group.provider.id !== CLOUD_PROVIDER_ID) return group;
+              const autoMeta = cloud.autoPolicy?.enabled ? cloud.autoPolicy.auto_model : undefined;
+              const mapped = group.items.map((item) => {
+                if (item.model.modelId === CLOUD_AUTO_MODEL_ID) {
+                  return {
+                    ...item,
+                    isCloudFree: autoMeta?.is_free ?? false,
+                  };
+                }
                 return {
                   ...item,
-                  isCloudFree: autoMeta?.is_free ?? false,
+                  isCloudFree: cloud.models.find((model) => model.id === item.model.modelId)
+                    ?.is_free,
                 };
-              }
-              return {
-                ...item,
-                isCloudFree: cloud.models.find((model) => model.id === item.model.modelId)?.is_free,
-              };
-            });
-            const autoIndex = mapped.findIndex(
-              (item) => item.model.modelId === CLOUD_AUTO_MODEL_ID,
-            );
-            const items =
-              autoIndex > 0
-                ? [
-                    mapped[autoIndex]!,
-                    ...mapped.slice(0, autoIndex),
-                    ...mapped.slice(autoIndex + 1),
-                  ]
-                : mapped;
-            return { ...group, items };
-          })
+              });
+              const autoIndex = mapped.findIndex(
+                (item) => item.model.modelId === CLOUD_AUTO_MODEL_ID,
+              );
+              const items =
+                autoIndex > 0
+                  ? [
+                      mapped[autoIndex]!,
+                      ...mapped.slice(0, autoIndex),
+                      ...mapped.slice(autoIndex + 1),
+                    ]
+                  : mapped;
+              return { ...group, items };
+            })
+            // Matisse Studio has no Cherry account, so Cherry's model service is never offered.
+            .filter((group) => !IS_MATISSE_BUILD || group.provider.id !== CLOUD_PROVIDER_ID)
         : EMPTY_GROUPS,
     [enabled, purpose, selectableModels, providers, searchText, cloud.models, cloud.autoPolicy],
   );

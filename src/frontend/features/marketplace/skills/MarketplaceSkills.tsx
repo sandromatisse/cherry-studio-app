@@ -7,6 +7,7 @@ import { useRootNavigationDockClearance } from '@/frontend/appShell/navigationSh
 import { useI18n } from '@/frontend/i18n';
 import { formatSkillError, type SkillFeedbackMessage } from '@/frontend/utils/skillFeedback';
 import { isSkillsError } from '@/shared/contracts/skills';
+import { IS_MATISSE_BUILD } from '@/shared/utils/matisseBuild';
 
 import { MarketplaceList } from '../components/MarketplaceList';
 import { renderMarketplaceEntry } from '../components/MarketplaceRow';
@@ -41,8 +42,9 @@ export function MarketplaceSkills({
   const search = useSettledQuery(query);
   const isSettling = query.trim() !== search;
   const isLink = isSkillLink(search);
+  // Matisse Studio leaves out Cherry's skill store (CherryIN); skills.sh stays.
   const discoveries = {
-    cherryin: useSkillDiscovery('cherryin', search),
+    cherryin: useSkillDiscovery(IS_MATISSE_BUILD ? 'skills-sh' : 'cherryin', search),
     'skills-sh': useSkillDiscovery('skills-sh', isLink ? '' : search),
   };
 
@@ -71,23 +73,25 @@ export function MarketplaceSkills({
       }
       testID="marketplace-skills"
     >
-      {(Object.keys(SKILL_SOURCE_TITLES) as SkillDiscoverySource[]).map((source) => (
-        <Catalog.Preview
-          renderEntry={renderMarketplaceEntry}
-          entries={isSettling ? [] : discoveries[source].entries}
-          hasNextPage={!isSettling && discoveries[source].query.hasNextPage}
-          key={source}
-          onOpen={() =>
-            router.push({
-              pathname: '/skills/browse',
-              params: { kind: 'skills', id: source, query: search },
-            })
-          }
-          state={<SkillDiscoveryState discovery={discoveries[source]} isSettling={isSettling} />}
-          testID={`marketplace-source-${source}`}
-          title={SKILL_SOURCE_TITLES[source]}
-        />
-      ))}
+      {(Object.keys(SKILL_SOURCE_TITLES) as SkillDiscoverySource[])
+        .filter((source) => !IS_MATISSE_BUILD || source !== 'cherryin')
+        .map((source) => (
+          <Catalog.Preview
+            renderEntry={renderMarketplaceEntry}
+            entries={isSettling ? [] : discoveries[source].entries}
+            hasNextPage={!isSettling && discoveries[source].query.hasNextPage}
+            key={source}
+            onOpen={() =>
+              router.push({
+                pathname: '/skills/browse',
+                params: { kind: 'skills', id: source, query: search },
+              })
+            }
+            state={<SkillDiscoveryState discovery={discoveries[source]} isSettling={isSettling} />}
+            testID={`marketplace-source-${source}`}
+            title={SKILL_SOURCE_TITLES[source]}
+          />
+        ))}
     </Catalog.Browse>
   );
 }

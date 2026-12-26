@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 
 import { useMultiplePreferences, usePreference } from '@/frontend/data/hooks';
+import { IS_MATISSE_BUILD } from '@/shared/utils/matisseBuild';
 import { LATEST_PRIVACY_POLICY_VERSION } from '@/shared/utils/privacyConsent';
 
 const CONSENT_KEYS = {
@@ -19,7 +20,8 @@ const PESSIMISTIC = { optimistic: false } as const;
  */
 export function usePrivacyConsentPending(): boolean {
   const [policyVersion] = usePreference('app.privacy.policy_version');
-  return policyVersion !== LATEST_PRIVACY_POLICY_VERSION;
+  // Matisse Studio builds send nothing to Cherry, so Cherry's disclosure never applies.
+  return !IS_MATISSE_BUILD && policyVersion !== LATEST_PRIVACY_POLICY_VERSION;
 }
 
 /**
@@ -57,7 +59,7 @@ export function usePrivacyConsent() {
     /** Re-enables collection, so accepting a new policy undoes an earlier decline. */
     accept: useCallback(() => record(true), [record]),
     decline: useCallback(() => record(false), [record]),
-    isPending: policyVersion !== LATEST_PRIVACY_POLICY_VERSION,
+    isPending: !IS_MATISSE_BUILD && policyVersion !== LATEST_PRIVACY_POLICY_VERSION,
     isSaving,
   };
 }

@@ -11,6 +11,7 @@ import {
 } from '@cherrystudio/ui/components';
 import { Inline } from '@cherrystudio/ui/layout';
 import { loggerService } from '@logger';
+import { useRouter } from 'expo-router';
 import { useCallback, useRef } from 'react';
 import { Keyboard, type TextInputInstance } from 'react-native';
 
@@ -21,8 +22,10 @@ import { useBackendModule } from '@/frontend/data';
 import { usePreference } from '@/frontend/data/hooks';
 import { useTextCommitDraft } from '@/frontend/hooks/useTextCommitDraft';
 import { useI18n } from '@/frontend/i18n';
+import { IS_MATISSE_BUILD } from '@/shared/utils/matisseBuild';
 
 import { SettingsScrollPage } from '../components/SettingsScrollPage';
+import { useMatisseSync } from '../sync/useMatisseSync';
 import { CloudAccountClosureRow } from './CloudAccountClosureRow';
 
 const logger = loggerService.withContext('ProfileSettingsScreen');
@@ -30,6 +33,30 @@ const logger = loggerService.withContext('ProfileSettingsScreen');
 /** Branding follows the active space; the card text names its account kind. */
 function AccountTile() {
   return <Profile.Tile source={getAppLogo()} />;
+}
+
+/** Matisse Studio: the account is the Google one used for sync, not a Cherry account. */
+function MatisseAccountSection() {
+  const { t } = useI18n();
+  const router = useRouter();
+  const { status } = useMatisseSync();
+  return (
+    <Section title={t('matisseSync.title')}>
+      <Section.Item
+        density="comfortable"
+        description={status.email ?? t('matisseSync.notSignedIn')}
+        label={
+          <Typography.Body emphasis="strong" numberOfLines={1}>
+            {status.name ?? t('matisseSync.title')}
+          </Typography.Body>
+        }
+        leading={<AccountTile />}
+        onPress={() => router.push('/settings/sync')}
+        showChevron
+        testID="profile-matisse-account"
+      />
+    </Section>
+  );
 }
 
 /** Profile identity editor and account management controls. */
@@ -176,46 +203,49 @@ export default function ProfileSettingsScreen() {
           value={nameDraft}
         />
       </Profile.Header>
-      <Section title={t('account.title')}>
-        <Section.Item
-          density="comfortable"
-          description={cardDescription}
-          label={
-            <Typography.Body emphasis="strong" numberOfLines={1}>
-              {cardTitle}
-            </Typography.Body>
-          }
-          leading={<AccountTile />}
-          testID="profile-account-card"
-          trailing={
-            !isSignedIn ? (
-              <Button
-                disabled={state.isBusy}
-                onPress={() => openSignIn()}
-                size="sm"
-                testID="profile-account-sign-in"
-                variant="default"
-              >
-                {t('account.login.signIn')}
-              </Button>
-            ) : (
-              <Badge.Status label={t('account.signedIn')} />
-            )
-          }
-        />
-        {detailRows.map((row) => (
+      {IS_MATISSE_BUILD ? <MatisseAccountSection /> : null}
+      {IS_MATISSE_BUILD ? null : (
+        <Section title={t('account.title')}>
           <Section.Item
-            density="compact"
-            key={row.key}
-            label={row.label}
-            testID={`profile-account-detail-${row.key}`}
+            density="comfortable"
+            description={cardDescription}
+            label={
+              <Typography.Body emphasis="strong" numberOfLines={1}>
+                {cardTitle}
+              </Typography.Body>
+            }
+            leading={<AccountTile />}
+            testID="profile-account-card"
             trailing={
-              <Typography.Description numberOfLines={1}>{row.value}</Typography.Description>
+              !isSignedIn ? (
+                <Button
+                  disabled={state.isBusy}
+                  onPress={() => openSignIn()}
+                  size="sm"
+                  testID="profile-account-sign-in"
+                  variant="default"
+                >
+                  {t('account.login.signIn')}
+                </Button>
+              ) : (
+                <Badge.Status label={t('account.signedIn')} />
+              )
             }
           />
-        ))}
-      </Section>
-      {isSignedIn ? (
+          {detailRows.map((row) => (
+            <Section.Item
+              density="compact"
+              key={row.key}
+              label={row.label}
+              testID={`profile-account-detail-${row.key}`}
+              trailing={
+                <Typography.Description numberOfLines={1}>{row.value}</Typography.Description>
+              }
+            />
+          ))}
+        </Section>
+      )}
+      {isSignedIn && !IS_MATISSE_BUILD ? (
         <Section
           // Only an organization's data leaves with its sign-out; a community account keeps it.
           footer={state.isEnterprise ? t('account.signOutConfirm.description') : undefined}

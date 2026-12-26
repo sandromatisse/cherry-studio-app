@@ -35,6 +35,7 @@ import {
 } from '@/shared/contracts/mcp';
 import { profileScopedName } from '@/shared/data/activeProfile';
 import type { McpServer } from '@/shared/data/types/mcpServer';
+import { APP_BRAND_NAME, APP_HOME_URL } from '@/shared/utils/matisseBuild';
 import { safeParseJson } from '@/shared/utils/safeParseJson';
 
 import { assertMcpOAuthUrl, createMcpOAuthFetch } from './mcpOAuthFetch';
@@ -232,7 +233,7 @@ async function probeChallenge(
         params: {
           protocolVersion: LATEST_PROTOCOL_VERSION,
           capabilities: {},
-          clientInfo: { name: 'Cherry Studio', version: '1' },
+          clientInfo: { name: APP_BRAND_NAME, version: '1' },
         },
       }),
     }),
@@ -486,8 +487,8 @@ export class McpOAuthRuntime {
             scope,
             fetchFn,
             clientMetadata: {
-              client_name: 'Cherry Studio',
-              client_uri: 'https://github.com/CherryHQ/cherry-studio-app',
+              client_name: APP_BRAND_NAME,
+              client_uri: APP_HOME_URL,
               redirect_uris: [redirectUrl],
               response_types: ['code'],
               grant_types: grantTypes,

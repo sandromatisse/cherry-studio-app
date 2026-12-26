@@ -3,6 +3,7 @@ import { useSyncExternalStore } from 'react';
 import * as z from 'zod';
 
 import { cacheService } from '@/frontend/data/CacheService';
+import { IS_MATISSE_BUILD } from '@/shared/utils/matisseBuild';
 
 const SubscriptionSheetRequestSchema = z.object({
   source: z.enum(['settings', 'usage', 'sidebar', 'model_picker', 'provider_detail', 'chat_error']),
@@ -65,6 +66,8 @@ function setSubscriptionSheetState(nextState: SubscriptionSheetState): void {
 }
 
 export function openSubscriptionSheet(request: SubscriptionSheetRequest): void {
+  // Matisse Studio has no Cherry subscription; a leftover entry opens nothing.
+  if (IS_MATISSE_BUILD) return;
   setSubscriptionSheetState({ open: true, request: { ...request } });
 }
 

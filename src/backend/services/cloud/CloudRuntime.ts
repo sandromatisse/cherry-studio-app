@@ -66,6 +66,7 @@ import {
 import { RelayAdmissionError } from '@/shared/contracts/relayAdmission';
 import { isEnterpriseProfile } from '@/shared/data/activeProfile';
 import { createUniqueModelId, type UniqueModelId } from '@/shared/data/types/model';
+import { IS_MATISSE_BUILD } from '@/shared/utils/matisseBuild';
 import { readGatewayRequestId } from '@/shared/utils/providerDiagnostics';
 import { safeParseJson } from '@/shared/utils/safeParseJson';
 
@@ -311,6 +312,11 @@ export class CloudRuntime extends BaseService implements CloudModule {
 
   protected override onAllReady(): void {
     if (isEnterpriseProfile() || !this.source) return;
+    if (IS_MATISSE_BUILD) {
+      // Matisse Studio never contacts Cherry's cloud; models left by an older install are cleared.
+      void this.project([], this.lifetime.signal).catch(() => {});
+      return;
+    }
     this.started = true;
     this.registerDisposable(this.source.subscribe(() => this.changeIdentity()));
     this.changeIdentity();
@@ -1138,7 +1144,8 @@ export class CloudRuntime extends BaseService implements CloudModule {
   }
 
   private async refreshState(mode: 'background' | 'manual' | 'admission'): Promise<void> {
-    if (!this.started || this.stopped) return;
+    // Matisse Studio never contacts Cherry's cloud: no catalog, plans or account.
+    if (!this.started || this.stopped || IS_MATISSE_BUILD) return;
     const current = this.lifetime.signal;
     if (mode !== 'background') this.publish({ ...this.snapshot, isRefreshing: true });
     if (!this.refreshing) {

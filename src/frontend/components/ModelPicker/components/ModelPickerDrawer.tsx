@@ -24,6 +24,7 @@ import { matchesSearchKeywords, toSearchKeywords } from '@/frontend/utils/search
 import { CLOUD_PROVIDER_ID, CLOUD_PROVIDER_NAME } from '@/shared/contracts/cloud';
 import { isEnterpriseProfile } from '@/shared/data/activeProfile';
 import { capabilityPolicy } from '@/shared/data/managedPolicy';
+import { IS_MATISSE_BUILD } from '@/shared/utils/matisseBuild';
 import { MODEL_SELECTIONS, type ModelSelectionPurpose } from '@/shared/utils/modelPurpose';
 
 import { useModelPickerData } from '../hooks/useModelPickerData';
@@ -234,6 +235,7 @@ function ModelPickerDrawerContent({
     !cloudSubscriptionOnly &&
     variant !== 'usage' &&
     !isEnterpriseProfile() &&
+    !IS_MATISSE_BUILD &&
     allowedModelIds === null &&
     purpose !== 'naming' &&
     modelType !== 'image' &&

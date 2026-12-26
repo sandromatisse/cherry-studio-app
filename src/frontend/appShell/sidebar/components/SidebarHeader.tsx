@@ -10,6 +10,7 @@ import { useChatSource } from '@/frontend/appShell/navigation/chat';
 import { useUuRemoteAction } from '@/frontend/appShell/uuRemote';
 import { useDesktopConnections } from '@/frontend/hooks/useDesktopConnections';
 import { useI18n } from '@/frontend/i18n';
+import { APP_BRAND_NAME } from '@/shared/utils/matisseBuild';
 
 import { useSidebarActions } from '../context';
 import { useSidebarDesktopPrewarm } from '../hooks/useSidebarDesktopPrewarm';
@@ -73,7 +74,7 @@ export const SidebarHeader = memo(function SidebarHeader({ overPhoto }: { overPh
   );
 });
 
-const brand = 'Cherry Studio';
+const brand = APP_BRAND_NAME;
 /**
  * The title names whose chats the drawer shows: the brand for this phone, or the selected desktop.
  * Once a desktop is paired it becomes the device switcher; until then it stays plain text.

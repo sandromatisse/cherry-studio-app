@@ -20,6 +20,7 @@ import {
   getActiveCloudEntitlements,
 } from '@/shared/contracts/cloud';
 import { isEnterpriseProfile } from '@/shared/data/activeProfile';
+import { IS_MATISSE_BUILD } from '@/shared/utils/matisseBuild';
 
 import { type AiFailureData, readAiFailureDetail } from './aiFailureDetail';
 import { resolveAiFailurePresentation } from './resolveAiFailurePresentation';
@@ -96,6 +97,7 @@ export function AiFailureMessage({
     title,
   };
   const isThirdPartyQuota =
+    !IS_MATISSE_BUILD &&
     !cloudFailure &&
     !isEnterpriseProfile() &&
     reasonCode === 'quota' &&

@@ -2,6 +2,7 @@ import { matchesSearchKeywords } from '@/frontend/utils/search';
 import type { ProviderCatalogEntry } from '@/shared/contracts';
 import { CLOUD_PROVIDER_ID } from '@/shared/contracts/cloud';
 import type { Provider } from '@/shared/data/types/provider';
+import { IS_MATISSE_BUILD } from '@/shared/utils/matisseBuild';
 
 export type ProviderListItem =
   | { id: string; kind: 'header'; isFirst: boolean; title: string }
@@ -62,7 +63,7 @@ export function buildProviderListModel({
 
   const visibleSavedProviders = savedProviders.filter(
     (provider) =>
-      (provider.id !== CLOUD_PROVIDER_ID || !isEnterprise) &&
+      (provider.id !== CLOUD_PROVIDER_ID || (!isEnterprise && !IS_MATISSE_BUILD)) &&
       (!isFiltering || matchesSearchKeywords(keywords, [provider.name, provider.presetProviderId])),
   );
 

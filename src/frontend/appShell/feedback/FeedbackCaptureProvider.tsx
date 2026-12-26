@@ -20,6 +20,7 @@ import { getAppState, observeAppLifecycle } from '@/frontend/utils/appLifecycle'
 import type { DiagnosticFeedbackContext } from '@/shared/contracts/diagnostics';
 import type { DiagnosticFeedbackSummary } from '@/shared/contracts/diagnosticSession';
 import { loggerService } from '@/shared/core/logger/LoggerService';
+import { IS_MATISSE_BUILD } from '@/shared/utils/matisseBuild';
 
 import { canCaptureFeedbackRoute } from './feedbackCapturePolicy';
 import { feedbackFeatureForRoute, type FeedbackContextInput } from './feedbackContext';
@@ -211,7 +212,7 @@ export function FeedbackCaptureProvider({ children }: PropsWithChildren) {
     <FeedbackActionsContext value={actions}>
       <FeedbackCaptureContext value={value}>
         <FeedbackRouteObserver
-          enabled={isShakeEnabled && !consentPending && !diagnosisOpen}
+          enabled={!IS_MATISSE_BUILD && isShakeEnabled && !consentPending && !diagnosisOpen}
           latest={latest}
           source={source}
           handoff={handoff}

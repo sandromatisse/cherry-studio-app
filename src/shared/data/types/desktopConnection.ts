@@ -7,6 +7,8 @@ export type DesktopConnection = {
   configuredEndpoints: DirectEndpoint[];
   capabilities: RemoteCapability[];
   defaultName: string;
+  /** The paired PC's remote-access identity; Matisse alerts from that PC carry it. */
+  desktopIdentity?: string;
   id: string;
   lastFetchedAt: number | null;
   name: string;

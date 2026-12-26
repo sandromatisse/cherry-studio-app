@@ -23,6 +23,7 @@ import {
   type McpConnectionConfig,
   type McpProtocolInfo,
 } from '@/shared/contracts/mcp';
+import { APP_BRAND_NAME } from '@/shared/utils/matisseBuild';
 import { normalizeMcpHeaders } from '@/shared/utils/mcpConnectionConfig';
 import { safeParseJson } from '@/shared/utils/safeParseJson';
 
@@ -237,7 +238,7 @@ async function connectRemoteMcpClient(
   const connectionAbort = new AbortController();
   const tools = new Map<string, Tool>();
   const client = new Client(
-    { name: 'Cherry Studio', version: Constants.expoConfig?.version ?? 'unknown' },
+    { name: APP_BRAND_NAME, version: Constants.expoConfig?.version ?? 'unknown' },
     {
       versionNegotiation:
         mode === 'auto'

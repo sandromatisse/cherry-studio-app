@@ -24,6 +24,7 @@ import { useAppUpdateEntry } from '@/frontend/appShell/appUpdate';
 import { getAppLogo } from '@/frontend/appShell/branding';
 import { useI18n } from '@/frontend/i18n';
 import { openExternalUrl } from '@/frontend/utils/openExternalUrl';
+import { IS_MATISSE_BUILD, MATISSE_APP_REPOSITORY } from '@/shared/utils/matisseBuild';
 
 import { SettingsScrollPage } from '../components/SettingsScrollPage';
 
@@ -32,7 +33,9 @@ const APP_BUILD = Application.nativeBuildVersion;
 const APP_PROFILE = Constants.expoConfig?.extra?.sentryEnvironment;
 const SUPPORT_EMAIL = 'support@cherry-ai.com';
 const ABOUT_LINKS = {
-  repository: 'https://github.com/CherryHQ/cherry-studio-app',
+  repository: IS_MATISSE_BUILD
+    ? MATISSE_APP_REPOSITORY
+    : 'https://github.com/CherryHQ/cherry-studio-app',
   website: 'https://www.cherry-ai.com/',
 } as const;
 
@@ -110,30 +113,35 @@ export default function AboutSettingsScreen() {
               }
             />
           ) : null}
-          <Section.Item
-            accessibilityHint={t('settings.about.feedback.description')}
-            label={t('settings.about.feedback.title')}
-            leading={<Glyph icon={MessageSquareTextIcon} />}
-            onPress={() => router.push('/settings/about/feedback/new')}
-            showChevron={false}
-          />
-          <Section.Item
-            label={t('settings.about.feedback.history.title')}
-            leading={<Glyph icon={HistoryIcon} />}
-            onPress={() => router.push('/settings/about/feedback')}
-            testID="feedback-history-entry"
-          />
-          <Section.Item
-            label={t('settings.about.contact.title')}
-            leading={<Glyph icon={MailIcon} />}
-            onPress={openEmail}
-          />
-          <Section.Item
-            accessibilityRole="link"
-            label={t('settings.about.website.title')}
-            leading={<Glyph icon={GlobeIcon} />}
-            onPress={() => openLink(ABOUT_LINKS.website)}
-          />
+          {/* Feedback, support mail and website belong to Cherry: Matisse Studio has none of them. */}
+          {IS_MATISSE_BUILD ? null : (
+            <>
+              <Section.Item
+                accessibilityHint={t('settings.about.feedback.description')}
+                label={t('settings.about.feedback.title')}
+                leading={<Glyph icon={MessageSquareTextIcon} />}
+                onPress={() => router.push('/settings/about/feedback/new')}
+                showChevron={false}
+              />
+              <Section.Item
+                label={t('settings.about.feedback.history.title')}
+                leading={<Glyph icon={HistoryIcon} />}
+                onPress={() => router.push('/settings/about/feedback')}
+                testID="feedback-history-entry"
+              />
+              <Section.Item
+                label={t('settings.about.contact.title')}
+                leading={<Glyph icon={MailIcon} />}
+                onPress={openEmail}
+              />
+              <Section.Item
+                accessibilityRole="link"
+                label={t('settings.about.website.title')}
+                leading={<Glyph icon={GlobeIcon} />}
+                onPress={() => openLink(ABOUT_LINKS.website)}
+              />
+            </>
+          )}
         </Section>
       </SettingsScrollPage>
     </>
